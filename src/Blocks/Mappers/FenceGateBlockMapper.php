@@ -50,7 +50,7 @@ class FenceGateBlockMapper extends BlockMapper
 		);
 		return Permutation::create($expr)
 			->addComponent(new CollisionBoxBlockComponent(!$open, [BoxCollision::FENCE_GATE()]))
-			->addComponent(new SelectionBoxBlockComponent(true, [BoxCollision::FENCE_GATE()]))
+			->addComponent(new SelectionBoxBlockComponent(true, [new BoxCollision(new Vector3(-8, 0, -2), new Vector3(16, 16, 4))]))
 			->addComponent(new TransformationBlockComponent(
 				rotation: match ($dir) {
 					StateValues::MC_CARDINAL_DIRECTION_NORTH => new Vector3(0, 0, 0),

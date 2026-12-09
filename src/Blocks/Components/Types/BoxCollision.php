@@ -22,12 +22,14 @@
 
 namespace Nexly\Blocks\Components\Types;
 
+use InvalidArgumentException;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\utils\RegistryTrait;
+use function is_finite;
 
 /**
  * This doc-block is generated automatically, do not modify it manually.
@@ -90,23 +92,45 @@ class BoxCollision
 		$this->size = $size;
 	}
 
-	/**
-	 * Returns the component in the correct NBT format supported by the client.
-	 */
-	public function toNBT(bool $latest) : CompoundTag
+	/** Serializes a Bedrock collision box using block-local pixel coordinates. */
+	public function toCollisionNBT() : CompoundTag
 	{
-		if ($latest) {
-			$minX = 8 + $this->origin->getX();
-			$minY = $this->origin->getY();
-			$minZ = 8 + $this->origin->getZ();
+		$minX = 8 + $this->origin->getX();
+		$minY = $this->origin->getY();
+		$minZ = 8 + $this->origin->getZ();
+		$maxX = $minX + $this->size->getX();
+		$maxY = $minY + $this->size->getY();
+		$maxZ = $minZ + $this->size->getZ();
 
-			return CompoundTag::create()
-				->setTag("minX", new FloatTag($minX))
-				->setTag("minY", new FloatTag($minY))
-				->setTag("minZ", new FloatTag($minZ))
-				->setTag("maxX", new FloatTag($minX + $this->size->getX()))
-				->setTag("maxY", new FloatTag($minY + $this->size->getY()))
-				->setTag("maxZ", new FloatTag($minZ + $this->size->getZ()));
+		foreach ([[$minX, $maxX, 16.0], [$minY, $maxY, 24.0], [$minZ, $maxZ, 16.0]] as [$min, $max, $limit]) {
+			if (!is_finite($min) || !is_finite($max) || $min < 0 || $max > $limit || $min > $max) {
+				throw new InvalidArgumentException("Collision box bounds must fit within [0, 16] x [0, 24] x [0, 16].");
+			}
+		}
+
+		return CompoundTag::create()
+			->setTag("minX", new FloatTag($minX))
+			->setTag("minY", new FloatTag($minY))
+			->setTag("minZ", new FloatTag($minZ))
+			->setTag("maxX", new FloatTag($maxX))
+			->setTag("maxY", new FloatTag($maxY))
+			->setTag("maxZ", new FloatTag($maxZ));
+	}
+
+	/** Serializes a Bedrock selection box using its origin and size representation. */
+	public function toSelectionNBT() : CompoundTag
+	{
+		$minX = $this->origin->getX();
+		$minY = $this->origin->getY();
+		$minZ = $this->origin->getZ();
+		$maxX = $minX + $this->size->getX();
+		$maxY = $minY + $this->size->getY();
+		$maxZ = $minZ + $this->size->getZ();
+
+		foreach ([[$minX, $maxX, -8.0, 8.0], [$minY, $maxY, 0.0, 16.0], [$minZ, $maxZ, -8.0, 8.0]] as [$min, $max, $lower, $upper]) {
+			if (!is_finite($min) || !is_finite($max) || $min < $lower || $max > $upper || $min > $max) {
+				throw new InvalidArgumentException("Selection box origin and size must fit within [-8, 0, -8] to [8, 16, 8].");
+			}
 		}
 
 		return CompoundTag::create()
