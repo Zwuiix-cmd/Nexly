@@ -96,7 +96,7 @@ class StorageItemComponent extends DataDrivenItemComponent
 		return CompoundTag::create()
 			->setTag("max_slots", new IntTag($this->capacity))
 			->setTag("allow_nested_storage_items", new ByteTag($this->allowNested))
-			->setTag("allowed_items", new ListTag(array_map(fn (string $item) => new StringTag($item), $this->allowedItems), NBT::TAG_String))
-			->setTag("banned_items", new ListTag(array_map(fn (string $item) => new StringTag($item), $this->bannedItems), NBT::TAG_String));
+			->setTag("allowed_items", new ListTag(array_map(fn (string $item) => CompoundTag::create()->setString("name", $item), $this->allowedItems), NBT::TAG_Compound))
+			->setTag("banned_items", new ListTag(array_map(fn (string $item) => CompoundTag::create()->setString("name", $item), $this->bannedItems), NBT::TAG_Compound));
 	}
 }

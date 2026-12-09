@@ -32,6 +32,7 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\world\format\io\GlobalBlockStateHandlers;
 use function array_map;
+use function count;
 use function is_string;
 
 /**
@@ -51,9 +52,14 @@ class BlockPlacerItemComponent extends DataDrivenItemComponent
 		protected bool $replaceBlockItem = false,
 		protected bool $alignedPlacement = false
 	) {
+		if (count($useOn) > 256) {
+			throw new \InvalidArgumentException("Block placer use_on supports at most 256 descriptors.");
+		}
 		foreach ($this->useOn as $k => $useOn) {
 			if (is_string($useOn)) {
 				$this->useOn[$k] = new NbtDescriptor($useOn);
+			} elseif (!$useOn instanceof NbtDescriptor) {
+				throw new \InvalidArgumentException("Block placer use_on entries must be strings or NbtDescriptor values.");
 			}
 		}
 	}
@@ -99,7 +105,7 @@ class BlockPlacerItemComponent extends DataDrivenItemComponent
 			->setTag("block", new StringTag($this->block))
 			->setTag("use_on", new ListTag(array_map(fn (NbtDescriptor $block) : CompoundTag => $block->toNBT(), $this->useOn), NBT::TAG_Compound))
 			->setTag("canUseBlockAsIcon", new ByteTag($this->canUseBlockAsIcon))
-			->setTag("replace_block_item", new ByteTag($this->replaceBlockItem))
-			->setTag("aligned_placement", new ByteTag($this->alignedPlacement));
+			->setTag("replaceBlockItem", new ByteTag($this->replaceBlockItem))
+			->setTag("alignedPlacement", new ByteTag($this->alignedPlacement));
 	}
 }

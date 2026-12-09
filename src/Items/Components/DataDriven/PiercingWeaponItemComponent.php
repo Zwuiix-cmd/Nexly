@@ -24,7 +24,7 @@ namespace Nexly\Items\Components\DataDriven;
 
 use Attribute;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\IntTag;
+use pocketmine\nbt\tag\FloatTag;
 
 /**
  * @see https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_piercing_weapon?view=minecraft-bedrock-stable
@@ -36,8 +36,10 @@ class PiercingWeaponItemComponent extends DataDrivenItemComponent
 {
 	public function __construct(
 		protected float $hitboxMargin = 0,
-		protected int   $min = 0,
-		protected int   $max = 3,
+		protected float $min = 0,
+		protected float $max = 3,
+		protected ?float $creativeMin = null,
+		protected ?float $creativeMax = null,
 	) {
 	}
 
@@ -54,13 +56,20 @@ class PiercingWeaponItemComponent extends DataDrivenItemComponent
 	 */
 	public function toNBT() : CompoundTag
 	{
-		return CompoundTag::create()
-			->setTag("hitbox_margin", new IntTag($this->hitboxMargin))
-			->setTag(
-				"reach",
-				CompoundTag::create()
-				->setTag("min", new IntTag($this->min))
-				->setTag("max", new IntTag($this->max))
+		$component = CompoundTag::create()
+			->setTag("hitbox_margin", new FloatTag($this->hitboxMargin))
+			->setTag("reach", CompoundTag::create()
+				->setTag("min", new FloatTag($this->min))
+				->setTag("max", new FloatTag($this->max))
 			);
+
+		if ($this->creativeMin !== null && $this->creativeMax !== null) {
+			$component->setTag("creative_reach", CompoundTag::create()
+				->setTag("min", new FloatTag($this->creativeMin))
+				->setTag("max", new FloatTag($this->creativeMax))
+			);
+		}
+
+		return $component;
 	}
 }

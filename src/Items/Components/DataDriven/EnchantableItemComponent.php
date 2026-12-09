@@ -25,7 +25,7 @@ namespace Nexly\Items\Components\DataDriven;
 use Attribute;
 use Nexly\Items\Components\DataDriven\Types\ItemEnchantSlot;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\IntTag;
+use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\StringTag;
 
 /**
@@ -38,8 +38,8 @@ class EnchantableItemComponent extends DataDrivenItemComponent
 		protected ItemEnchantSlot $slot,
 		protected int $value,
 	) {
-		if ($value < 0) {
-			throw new \InvalidArgumentException("Value must be non-negative");
+		if ($value < 0 || $value > 127) {
+			throw new \InvalidArgumentException("Enchantability must fit a non-negative signed byte.");
 		}
 	}
 
@@ -57,7 +57,7 @@ class EnchantableItemComponent extends DataDrivenItemComponent
 	public function toNBT() : CompoundTag
 	{
 		return CompoundTag::create()
-			->setTag("slot", new StringTag($this->slot->getName()))
-			->setTag("value", new IntTag($this->value));
+			->setTag("slot", new StringTag($this->slot->getValue()))
+			->setTag("value", new ByteTag($this->value));
 	}
 }

@@ -34,6 +34,9 @@ class MaxStackSizeProperty extends PropertyItemComponent
 	public function __construct(
 		protected int $size
 	) {
+		if ($size < 1 || $size > 64) {
+			throw new \InvalidArgumentException("Maximum stack size must be between 1 and 64.");
+		}
 	}
 
 	/**
@@ -42,6 +45,11 @@ class MaxStackSizeProperty extends PropertyItemComponent
 	public static function getName() : string
 	{
 		return PropertyComponentIds::MAX_STACk_SIZE->getValue();
+	}
+
+	public function getSize() : int
+	{
+		return $this->size;
 	}
 
 	public function toNBT() : IntTag

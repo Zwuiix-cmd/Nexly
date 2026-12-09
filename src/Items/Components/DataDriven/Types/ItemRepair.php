@@ -25,7 +25,6 @@ namespace Nexly\Items\Components\DataDriven\Types;
 use pocketmine\item\Item;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\mcpe\convert\TypeConverter;
@@ -69,12 +68,10 @@ class ItemRepair
 	public function toNBT() : CompoundTag
 	{
 		return CompoundTag::create()
-			->setTag(
-				"repair_amount",
-				CompoundTag::create()
-				->setTag("expression", new StringTag($this->amount))
-				->setTag("version", new IntTag(0))
-			)
-			->setTag("items", new ListTag(array_map(fn (string $stringId) => new StringTag($stringId), $this->items), NBT::TAG_String));
+			->setTag("repair_amount", new StringTag((string) $this->amount))
+			->setTag("items", new ListTag(array_map(
+				fn (string $stringId) => CompoundTag::create()->setString("name", $stringId),
+				$this->items
+			), NBT::TAG_Compound));
 	}
 }

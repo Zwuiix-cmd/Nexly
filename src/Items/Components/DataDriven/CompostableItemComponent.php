@@ -24,7 +24,7 @@ namespace Nexly\Items\Components\DataDriven;
 
 use Attribute;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\FloatTag;
+use pocketmine\nbt\tag\ByteTag;
 
 /**
  * @since 1.21.60
@@ -35,6 +35,9 @@ class CompostableItemComponent extends DataDrivenItemComponent
 	public function __construct(
 		protected float $chance,
 	) {
+		if (!is_finite($chance) || $chance < 0.01 || $chance > 1.0) {
+			throw new \InvalidArgumentException("Composting chance must resolve to a percentage from 1 to 100.");
+		}
 	}
 
 	/**
@@ -51,6 +54,6 @@ class CompostableItemComponent extends DataDrivenItemComponent
 	public function toNBT() : CompoundTag
 	{
 		return CompoundTag::create()
-			->setTag("composting_chance", new FloatTag($this->chance));
+			->setTag("composting_chance", new ByteTag((int) round($this->chance * 100)));
 	}
 }

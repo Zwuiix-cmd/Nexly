@@ -32,7 +32,7 @@ enum PropertyComponentIds : string
 	case FOIL = "foil";
 	case FRAME_COUNT = "frame_count";
 	case HAND_EQUIPPED = "hand_equipped";
-	case IS_HIDDEN_IN_COMMANDS = "is_hidden_in_commands";
+	case IS_HIDDEN_IN_COMMANDS = "hidden_in_commands";
 	case LIQUID_CLIPPED = "liquid_clipped";
 	case MAX_STACk_SIZE = "max_stack_size";
 	case MINING_SPEED = "mining_speed";

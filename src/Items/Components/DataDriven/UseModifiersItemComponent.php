@@ -46,6 +46,12 @@ class UseModifiersItemComponent extends DataDrivenItemComponent
 		protected ?string $startSound = null,
 		protected ?string $startUsing = null,
 	) {
+		if (!is_finite($duration) || $duration < 0.0) {
+			throw new \InvalidArgumentException("Use duration must be a finite non-negative number.");
+		}
+		if ($movementModifier !== null && (!is_finite($movementModifier) || $movementModifier < 0.0 || $movementModifier > 1.0)) {
+			throw new \InvalidArgumentException("Movement modifier must be between 0.0 and 1.0.");
+		}
 	}
 
 	/**

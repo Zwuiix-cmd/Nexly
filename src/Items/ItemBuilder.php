@@ -39,8 +39,11 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\world\format\io\GlobalItemDataHandlers as ItemDataHandlers;
+use function array_unique;
+use function array_values;
 use function count;
 use function explode;
+use function is_string;
 use function str_contains;
 
 abstract class ItemBuilder
@@ -51,6 +54,8 @@ abstract class ItemBuilder
 	protected ?Closure $serializer = null;
 	protected ?Closure $deserializer = null;
 	protected ?CreativeInfo $creativeInfo = null;
+	/** @var string[] */
+	protected array $tags = [];
 
 	/**
 	 * Get the string identifier for the item.
@@ -180,6 +185,46 @@ abstract class ItemBuilder
 		return $this;
 	}
 
+	/**
+	 * Set the item tags sent in the item registry entry.
+	 *
+	 * @param (string|ItemTag)[] $tags
+	 * @return $this
+	 */
+	public function setTags(array $tags) : self
+	{
+		$normalizedTags = [];
+		foreach ($tags as $tag) {
+			if ($tag instanceof ItemTag) {
+				$normalizedTags[] = $tag->value;
+			} elseif (is_string($tag)) {
+				$normalizedTags[] = $tag;
+			} else {
+				throw new \InvalidArgumentException("Item tags must be strings or ItemTag cases.");
+			}
+		}
+		$this->tags = array_values($normalizedTags);
+		return $this;
+	}
+
+	/**
+	 * Add a tag sent in the item registry entry.
+	 *
+	 * @return $this
+	 */
+	public function addTag(string|ItemTag $tag) : self
+	{
+		$this->tags[] = $tag instanceof ItemTag ? $tag->value : $tag;
+		return $this;
+	}
+
+	/** @return string[] */
+	public function getTags() : array
+	{
+		$inferredTags = isset($this->item) ? ItemTagResolver::forItem($this->item, $this->stringId ?? "") : [];
+		return array_values(array_unique([...$this->tags, ...$inferredTags]));
+	}
+
 	abstract public static function getVersion() : ItemVersion;
 
 	/**
@@ -197,6 +242,7 @@ abstract class ItemBuilder
 		}
 
 		$item = $this->getItem();
+		$itemNbt = $this->toNBT();
 
 		$this->serializer ??= fn () => new SavedItemData($this->getStringId());
 		$this->deserializer ??= fn () => clone $item;
@@ -211,7 +257,7 @@ abstract class ItemBuilder
 			$this->getNumericId(),
 			$this->getVersion()->equals(ItemVersion::DATA_DRIVEN),
 			$this->getVersion()->getValue(),
-			new CacheableNbt($this->toNBT())
+			new CacheableNbt($itemNbt)
 		));
 
 		$identifier = $this->getStringId();

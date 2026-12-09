@@ -28,6 +28,7 @@ enum ItemSlot : string
 {
 	case ARMOR = "slot.armor";
 	case ARMOR_CHEST = "slot.armor.chest";
+	case ARMOR_BODY = "slot.armor.body";
 	case ARMOR_FEET = "slot.armor.feet";
 	case ARMOR_HEAD = "slot.armor.head";
 	case ARMOR_LEGS = "slot.armor.legs";

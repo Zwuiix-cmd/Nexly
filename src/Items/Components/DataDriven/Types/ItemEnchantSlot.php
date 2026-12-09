@@ -48,6 +48,14 @@ enum ItemEnchantSlot : string
 	case SHEARS = "shears";
 	case SHIELD = "shield";
 	case FLINTSTEEL = "flintsteel";
+	case MELEE_SPEAR = "melee_spear";
+	case SPEAR = "spear";
+	case NONE = "none";
+	case G_ARMOR = "g_armor";
+	case G_TOOL = "g_tool";
+	case G_DIGGING = "g_digging";
+	case CARROT_STICK = "carrot_stick";
+	case COSMETIC_HEAD = "cosmetic_head";
 
 	case ARMOR_HEAD = "armor_head";
 	case ARMOR_TORSO = "armor_torso";

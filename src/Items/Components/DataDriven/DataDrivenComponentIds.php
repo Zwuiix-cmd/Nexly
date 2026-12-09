@@ -30,6 +30,7 @@ enum DataDrivenComponentIds : string
 	case COMPOSTABLE = "minecraft:compostable";
 	case COOLDOWN = "minecraft:cooldown";
 	case CUSTOM_COMPONENTS = "minecraft:custom_components";
+	case DAMAGE = "minecraft:damage";
 	case DAMAGE_ABSORPTION = "minecraft:damage_absorption";
 	case DIGGER = "minecraft:digger";
 	case DISPLAY_NAME = "minecraft:display_name";
@@ -41,6 +42,8 @@ enum DataDrivenComponentIds : string
 	case FIRE_RESISTANT = "minecraft:fire_resistant";
 	case FOOD = "minecraft:food";
 	case FUEL = "minecraft:fuel";
+	case HAND_EQUIPPED = "minecraft:hand_equipped";
+	case MAX_STACK_SIZE = "minecraft:max_stack_size";
 	case BLOCK_PLACER = "minecraft:block_placer";
 	case PROJECTILE = "minecraft:projectile";
 	case RECORD = "minecraft:record";
@@ -53,6 +56,7 @@ enum DataDrivenComponentIds : string
 	case TAGS = "minecraft:tags";
 	case THROWABLE = "minecraft:throwable";
 	case USE_MODIFIERS = "minecraft:use_modifiers";
+	case USE_ANIMATION = "minecraft:use_animation";
 	case WEAPON = "minecraft:weapon";
 	case WEARABLE = "minecraft:wearable";
 	case PUBLISHER_ON_USE_ON = "minecraft:publisher_on_use_on";

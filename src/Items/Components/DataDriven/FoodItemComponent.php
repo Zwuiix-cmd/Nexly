@@ -23,19 +23,13 @@
 namespace Nexly\Items\Components\DataDriven;
 
 use Attribute;
-use Nexly\Items\Components\DataDriven\Types\ItemCooldownType;
-use Nexly\Items\Components\DataDriven\Types\ItemUseActionType;
-use Nexly\Items\Components\Legacy\Types\LegacyEffect;
 use pocketmine\item\Item;
-use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\IntTag;
-use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\mcpe\convert\TypeConverter;
-use function array_map;
 
 /**
  * @since 1.20.30
@@ -43,23 +37,15 @@ use function array_map;
 #[Attribute(Attribute::TARGET_CLASS)]
 class FoodItemComponent extends DataDrivenItemComponent
 {
-	/**
-	 * @param float[]        $onUseRange
-	 * @param LegacyEffect[] $effects
-	 * @param int[]          $removeEffects
-	 */
 	public function __construct(
 		protected int               $nutrition,
 		protected float             $saturationModifier,
 		protected bool              $canAlwaysEat = false,
-		protected ItemCooldownType  $cooldownType = ItemCooldownType::NONE,
-		protected int               $cooldownTick = 0,
-		protected string            $usingConvertsTo = "air",
-		protected ItemUseActionType $useActionType = ItemUseActionType::NONE,
-		protected array             $onUseRange = [],
-		protected array             $effects = [],
-		protected array             $removeEffects = [],
+		protected string            $usingConvertsTo = "",
 	) {
+		if ($nutrition < 0 || !is_finite($saturationModifier) || $saturationModifier < 0.0) {
+			throw new \InvalidArgumentException("Food nutrition and saturation must be non-negative, and saturation must be finite.");
+		}
 	}
 
 	/**
@@ -83,21 +69,17 @@ class FoodItemComponent extends DataDrivenItemComponent
 		$this->usingConvertsTo = $converter->getItemTypeDictionary()->fromIntId($rId);
 	}
 
-	/**
-	 * Get the maximum damage value.
-	 */
+	/** Serialize the fields supported by the current data-driven food component. */
 	public function toNBT() : CompoundTag
 	{
-		return CompoundTag::create()
+		$nbt = CompoundTag::create()
 			->setTag("nutrition", new IntTag($this->nutrition))
 			->setTag("saturation_modifier", new FloatTag($this->saturationModifier))
-			->setTag("can_always_eat", new ByteTag($this->canAlwaysEat))
-			->setTag("cooldown_type", new StringTag($this->cooldownType->getValue()))
-			->setTag("cooldown_time", new IntTag($this->cooldownTick))
-			->setTag("using_converts_to", CompoundTag::create()->setTag("name", new StringTag($this->usingConvertsTo)))
-			->setTag("on_use_action", new IntTag($this->useActionType->getValue()))
-			->setTag("on_use_range", new ListTag(array_map(fn (float $value) => new FloatTag($value), $this->onUseRange), NBT::TAG_Float))
-			->setTag("effects", new ListTag(array_map(fn (LegacyEffect $effect) => $effect->toNBT(), $this->effects), NBT::TAG_Compound))
-			->setTag("remove_effects", new ListTag(array_map(fn (int $value) => new IntTag($value), $this->removeEffects), NBT::TAG_Int));
+			->setTag("can_always_eat", new ByteTag($this->canAlwaysEat));
+
+		// Bedrock's data-driven item registry uses an empty compound for the
+		// default (no conversion), and a string identifier when a residue exists.
+		$nbt->setTag("using_converts_to", $this->usingConvertsTo === "" ? CompoundTag::create() : new StringTag($this->usingConvertsTo));
+		return $nbt;
 	}
 }

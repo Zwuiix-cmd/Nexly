@@ -2,6 +2,6 @@ name: Nexly
 version: 1.0.7
 main: Nexly\Nexly
 src-namespace-prefix: Nexly
-api: 5.49.0
+api: 5.52.0
 author: Zwuiix
 load: STARTUP

@@ -44,6 +44,11 @@ class HandEquippedProperty extends PropertyItemComponent
 		return PropertyComponentIds::HAND_EQUIPPED->getValue();
 	}
 
+	public function getValue() : bool
+	{
+		return $this->value;
+	}
+
 	public function toNBT() : ByteTag
 	{
 		return new ByteTag($this->value);

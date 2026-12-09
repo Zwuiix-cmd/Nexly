@@ -22,6 +22,7 @@
 
 namespace Nexly\Items\Components\Legacy;
 
+use Nexly\Helpers\NbtTagValidator;
 use Nexly\Items\ItemBuilder;
 use Nexly\Items\ItemVersion;
 use pocketmine\block\BlockTypeTags;
@@ -34,7 +35,11 @@ use pocketmine\entity\FoodSource;
 use pocketmine\item\ConsumableItem;
 use pocketmine\item\Durable;
 use pocketmine\item\Tool;
+use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\ListTag;
+use pocketmine\nbt\tag\StringTag;
+use function array_map;
 
 class LegacyItemBuilder extends ItemBuilder
 {
@@ -98,9 +103,15 @@ class LegacyItemBuilder extends ItemBuilder
 		foreach ($this->components as $component) {
 			$componentsTag->setTag($component::getName(), $component->toNBT());
 		}
+		$tags = $this->getTags();
+		if ($tags !== []) {
+			$componentsTag->setTag("item_tags", new ListTag(array_map(static fn (string $tag) => new StringTag($tag), $tags), NBT::TAG_String));
+		}
 
-		return CompoundTag::create()
+		$result = CompoundTag::create()
 			->setTag("components", $componentsTag);
+		NbtTagValidator::assertFloat32($result);
+		return $result;
 	}
 
 	/**
@@ -121,22 +132,27 @@ class LegacyItemBuilder extends ItemBuilder
 
 		if ($item instanceof ConsumableItem) {
 			if ($item instanceof FoodSource) {
-				$this->addComponent(new FoodComponent(
+				$foodComponent = new FoodComponent(
 					$item->getFoodRestore(),
 					$item->getFoodRestore() > 0 ? $item->getSaturationRestore() / ($item->getFoodRestore() * 2) : 0.0,
 					!$item->requiresHunger(),
 					cooldownType: $item->getCooldownTag() ?? $this->getStringId(),
 					cooldownTick: $item->getCooldownTicks(),
-				));
+				);
 			} else {
-				$this->addComponent(new FoodComponent(
+				$foodComponent = new FoodComponent(
 					0.0,
 					0.0,
 					true,
 					cooldownType: $item->getCooldownTag() ?? $this->getStringId(),
 					cooldownTick: $item->getCooldownTicks(),
-				));
+				);
 			}
+			$residue = $item->getResidue();
+			if (!$residue->isNull()) {
+				$foodComponent->setUsingConvertsTo($residue);
+			}
+			$this->addComponent($foodComponent);
 
 			$this->addComponent(new UseDurationComponent(32));
 		}

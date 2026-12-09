@@ -48,6 +48,12 @@ class TagsItemComponent extends DataDrivenItemComponent
 		return DataDrivenComponentIds::TAGS->getValue();
 	}
 
+	/** @return string[] */
+	public function getTags() : array
+	{
+		return $this->tags;
+	}
+
 	/**
 	 * Build the NBT tag for this component.
 	 */
