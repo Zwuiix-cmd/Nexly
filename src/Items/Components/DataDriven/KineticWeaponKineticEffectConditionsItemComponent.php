@@ -25,7 +25,7 @@ namespace Nexly\Items\Components\DataDriven;
 use Attribute;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
-use pocketmine\nbt\tag\IntTag;
+use pocketmine\nbt\tag\ShortTag;
 
 /**
  * @see https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_kinetic_weapon_kinetic_effect_conditions?view=minecraft-bedrock-stable
@@ -56,7 +56,7 @@ class KineticWeaponKineticEffectConditionsItemComponent extends DataDrivenItemCo
 	public function toNBT() : CompoundTag
 	{
 		return CompoundTag::create()
-			->setTag("max_duration", new IntTag($this->maxDuration))
+			->setTag("max_duration", new ShortTag($this->maxDuration))
 			->setTag("min_relative_speed", new FloatTag($this->minRelativeSpeed))
 			->setTag("min_speed", new FloatTag($this->minSpeed));
 	}

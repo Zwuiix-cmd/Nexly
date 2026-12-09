@@ -36,7 +36,6 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\mcpe\convert\TypeConverter;
 use function array_map;
-use function is_string;
 
 /**
  * @since 1.10.0
@@ -63,7 +62,7 @@ class FoodComponent extends LegacyItemComponent
 		protected bool                    $canAlwaysEat = false,
 		protected LegacyItemCooldownType|\BackedEnum|string  $cooldownType = LegacyItemCooldownType::NONE,
 		protected int                     $cooldownTick = 0,
-		protected string                           $usingConvertsTo = "air",
+		protected string                           $usingConvertsTo = "",
 		protected LegacyItemUseActionType $useActionType = LegacyItemUseActionType::NONE,
 		protected array                   $onUseRange = [],
 		protected array                   $effects = [],
@@ -93,9 +92,9 @@ class FoodComponent extends LegacyItemComponent
 			->setTag("nutrition", new IntTag($this->nutrition))
 			->setTag("saturation_modifier", new FloatTag($this->saturationModifier))
 			->setTag("can_always_eat", new ByteTag($this->canAlwaysEat))
-			->setTag("cooldown_type", new StringTag(is_string($this->cooldownType) ? $this->cooldownType : $this->cooldownType->value))
+			->setTag("cooldown_type", new StringTag(is_string($this->cooldownType) ? $this->cooldownType : ($this->cooldownType === LegacyItemCooldownType::NONE ? "" : $this->cooldownType->value)))
 			->setTag("cooldown_time", new IntTag($this->cooldownTick))
-			->setTag("using_converts_to", CompoundTag::create()->setTag("name", new StringTag($this->usingConvertsTo)))
+			->setTag("using_converts_to", new StringTag($this->usingConvertsTo))
 			->setTag("on_use_action", new IntTag($this->useActionType->getValue()))
 			->setTag("on_use_range", new ListTag(array_map(fn (float $value) => new FloatTag($value), $this->onUseRange), NBT::TAG_Float))
 			->setTag("effects", new ListTag(array_map(fn (LegacyEffect $effect) => $effect->toNBT(), $this->effects), NBT::TAG_Compound))

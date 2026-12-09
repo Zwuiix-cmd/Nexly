@@ -94,7 +94,7 @@ class LegacyEffect
 		return CompoundTag::create()
 			->setInt("id", $this->getId())
 			->setString("name", $this->getName())
-			->setString("description_id", $this->getDescriptionId())
+			->setString("descriptionId", $this->getDescriptionId())
 			->setInt("duration", $this->getDuration())
 			->setInt("amplifier", $this->getAmplifier())
 			->setFloat("chance", $this->getChance());

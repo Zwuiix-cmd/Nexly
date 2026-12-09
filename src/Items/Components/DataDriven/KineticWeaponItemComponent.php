@@ -27,6 +27,7 @@ use Nexly\Items\Components\DataDriven\KineticWeaponKineticEffectConditionsItemCo
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\IntTag;
+use pocketmine\nbt\tag\ShortTag;
 
 /**
  * @see https://learn.microsoft.com/en-us/minecraft/creator/reference/content/itemreference/examples/itemcomponents/minecraft_kinetic_weapon?view=minecraft-bedrock-stable
@@ -38,14 +39,16 @@ class KineticWeaponItemComponent extends DataDrivenItemComponent
 {
 	public function __construct(
 		protected float $hitboxMargin = 0.0,
-		protected int $min = 0,
-		protected int $max = 3,
+		protected float $min = 0.0,
+		protected float $max = 3.0,
 		protected float             $damageModifier = 0.0,
 		protected float             $damageMultiplier = 1.0,
 		protected int               $delay = 0,
 		protected ?DamageConditions $damageConditions = null,
 		protected ?DamageConditions $dismoutConditions = null,
 		protected ?DamageConditions $knockbackConditions = null,
+		protected ?float $creativeMin = null,
+		protected ?float $creativeMax = null,
 	) {
 	}
 
@@ -62,29 +65,36 @@ class KineticWeaponItemComponent extends DataDrivenItemComponent
 	 */
 	public function toNBT() : CompoundTag
 	{
-		$nbt = CompoundTag::create();
+		$component = CompoundTag::create();
 		if ($this->damageConditions !== null) {
-			$nbt = $nbt->setTag("damage_conditions", $this->damageConditions->toNBT());
+			$component = $component->setTag("damage_conditions", $this->damageConditions->toNBT());
 		}
 
 		if ($this->dismoutConditions !== null) {
-			$nbt = $nbt->setTag("dismount_conditions", $this->dismoutConditions->toNBT());
+			$component = $component->setTag("dismount_conditions", $this->dismoutConditions->toNBT());
 		}
 
 		if ($this->knockbackConditions !== null) {
-			$nbt = $nbt->setTag("knockback_conditions", $this->knockbackConditions->toNBT());
+			$component = $component->setTag("knockback_conditions", $this->knockbackConditions->toNBT());
 		}
 
-		return $nbt
+		$reach = CompoundTag::create()
+			->setTag("min", new FloatTag($this->min))
+			->setTag("max", new FloatTag($this->max));
+		$component
 			->setTag("hitbox_margin", new FloatTag($this->hitboxMargin))
-			->setTag(
-				"reach",
-				CompoundTag::create()
-				->setTag("min", new IntTag($this->min))
-				->setTag("max", new IntTag($this->max))
-			)
+			->setTag("reach", $reach)
 			->setTag("damage_modifier", new FloatTag($this->damageModifier))
 			->setTag("damage_multiplier", new FloatTag($this->damageMultiplier))
-			->setTag("delay", new IntTag($this->delay));
+			->setTag("delay", new ShortTag($this->delay));
+
+		if ($this->creativeMin !== null && $this->creativeMax !== null) {
+			$component->setTag("creative_reach", CompoundTag::create()
+				->setTag("min", new FloatTag($this->creativeMin))
+				->setTag("max", new FloatTag($this->creativeMax))
+			);
+		}
+
+		return CompoundTag::create()->setTag(DataDrivenComponentIds::KINETIC_WEAPON->getValue(), $component);
 	}
 }

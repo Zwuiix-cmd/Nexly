@@ -41,7 +41,7 @@ class IsHiddenInCommandsProperty extends PropertyItemComponent
 	 */
 	public static function getName() : string
 	{
-		return PropertyComponentIds::ALLOW_OFF_HAND->getValue();
+		return PropertyComponentIds::IS_HIDDEN_IN_COMMANDS->getValue();
 	}
 
 	public function toNBT() : ByteTag

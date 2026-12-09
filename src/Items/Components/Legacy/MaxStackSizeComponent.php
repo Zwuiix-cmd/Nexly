@@ -42,6 +42,9 @@ class MaxStackSizeComponent extends LegacyItemComponent
 	public function __construct(
 		protected int $size
 	) {
+		if ($size < 1 || $size > 64) {
+			throw new \InvalidArgumentException("Maximum stack size must be between 1 and 64.");
+		}
 	}
 
 	/**

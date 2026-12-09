@@ -22,6 +22,7 @@
 
 namespace Nexly\Items\Components\DataDriven;
 
+use Nexly\Helpers\NbtTagValidator;
 use Nexly\Items\Components\DataDriven\Property\BlockProperty;
 use Nexly\Items\Components\DataDriven\Property\CanDestroyInCreative;
 use Nexly\Items\Components\DataDriven\Property\DamageProperty;
@@ -59,13 +60,18 @@ use pocketmine\item\Tool;
 use pocketmine\item\ToolTier;
 use pocketmine\item\VanillaArmorMaterials;
 use pocketmine\item\VanillaItems;
+use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
+use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use function explode;
+use function array_merge;
 use function is_string;
 use function sprintf;
 use function str_contains;
+use function array_unique;
+use function array_values;
 
 class DataDrivenItemBuilder extends ItemBuilder
 {
@@ -111,6 +117,11 @@ class DataDrivenItemBuilder extends ItemBuilder
 	public function addProperty(PropertyItemComponent $property) : self
 	{
 		$this->properties[$property::getName()] = $property;
+		if ($property instanceof MaxStackSizeProperty && isset($this->components[DataDrivenComponentIds::MAX_STACK_SIZE->getValue()])) {
+			$this->components[DataDrivenComponentIds::MAX_STACK_SIZE->getValue()] = new MaxStackSizeItemComponent($property->getSize());
+		} elseif ($property instanceof HandEquippedProperty && isset($this->components[DataDrivenComponentIds::HAND_EQUIPPED->getValue()])) {
+			$this->components[DataDrivenComponentIds::HAND_EQUIPPED->getValue()] = new HandEquippedItemComponent($property->getValue());
+		}
 		return $this;
 	}
 
@@ -150,6 +161,11 @@ class DataDrivenItemBuilder extends ItemBuilder
 	public function addComponent(DataDrivenItemComponent $component) : self
 	{
 		$this->components[$component::getName()] = $component;
+		if ($component instanceof MaxStackSizeItemComponent && isset($this->properties[MaxStackSizeProperty::getName()])) {
+			$this->properties[MaxStackSizeProperty::getName()] = new MaxStackSizeProperty($component->getValue());
+		} elseif ($component instanceof HandEquippedItemComponent && isset($this->properties[HandEquippedProperty::getName()])) {
+			$this->properties[HandEquippedProperty::getName()] = new HandEquippedProperty($component->getValue());
+		}
 		return $this;
 	}
 
@@ -174,12 +190,23 @@ class DataDrivenItemBuilder extends ItemBuilder
 		foreach ($this->getComponents() as $k => $component) {
 			$nbt->setTag($component::getName(), $component->toNBT());
 		}
+		$tags = $this->getTags();
+		$tagsComponent = $this->components[DataDrivenComponentIds::TAGS->getValue()] ?? null;
+		if ($tagsComponent instanceof TagsItemComponent) {
+			$tags = array_values(array_unique(array_merge($tags, $tagsComponent->getTags())));
+		}
+		$nbt->setTag("item_tags", new ListTag(array_map(static fn (string $tag) => new StringTag($tag), $tags), NBT::TAG_String));
+		if ($tags !== [] || $tagsComponent instanceof TagsItemComponent) {
+			$nbt->setTag(DataDrivenComponentIds::TAGS->getValue(), CompoundTag::create()->setTag("tags", new ListTag(array_map(static fn (string $tag) => new StringTag($tag), $tags), NBT::TAG_String)));
+		}
 
 		$nbt->setTag("item_properties", $properties);
-		return CompoundTag::create()
+		$result = CompoundTag::create()
 			->setTag("id", new IntTag($this->getNumericId()))
 			->setTag("name", new StringTag($this->getStringId()))
 			->setTag("components", $nbt);
+		NbtTagValidator::assertFloat32($result);
+		return $result;
 	}
 
 	/**
@@ -217,7 +244,7 @@ class DataDrivenItemBuilder extends ItemBuilder
 		}
 
 		if ($item instanceof Food) {
-			$this->addProperty(new UseDurationProperty(20));
+			$this->addProperty(new UseDurationProperty(32));
 		}
 
 		$this->addProperty(UseAnimationProperty::fromItem($item));
@@ -237,6 +264,8 @@ class DataDrivenItemBuilder extends ItemBuilder
 
 		$this->addComponent(new DisplayNameItemComponent("item." . $this->getStringId() . ".name"));
 		$this->addComponent(new EnchantableItemComponent(ItemEnchantSlot::fromItem($item), $item->getEnchantability()));
+		$this->addComponent(new MaxStackSizeItemComponent($item->getMaxStackSize()));
+		$this->addComponent(new HandEquippedItemComponent($item instanceof Tool));
 		$this->addComponent(new FireResistantItemComponent($item->isFireProof()));
 
 		if ($item->getFuelTime() > 0) {
@@ -288,7 +317,7 @@ class DataDrivenItemBuilder extends ItemBuilder
 
 		$cooldown = $item->getCooldownTicks();
 		if ($cooldown > 0) {
-			$this->addComponent(new CooldownItemComponent($cooldown / 20, $item->getCooldownTag()));
+			$this->addComponent(new CooldownItemComponent($cooldown / 20, $item->getCooldownTag() ?? $this->getStringId()));
 		}
 
 		if ($item instanceof Dye) {
@@ -301,11 +330,17 @@ class DataDrivenItemBuilder extends ItemBuilder
 		}
 
 		if ($item instanceof Food) {
-			$this->addComponent(new FoodItemComponent(
+			$foodComponent = new FoodItemComponent(
 				$item->getFoodRestore(),
-				$item->getSaturationRestore(),
+				$item->getFoodRestore() > 0 ? $item->getSaturationRestore() / (2 * $item->getFoodRestore()) : 0.0,
 				!$item->requiresHunger()
-			));
+			);
+			$residue = $item->getResidue();
+			if (!$residue->isNull()) {
+				$foodComponent->setUsingConvertsTo($residue);
+			}
+			$this->addComponent($foodComponent);
+			$this->addComponent(new UseModifiersItemComponent(1.6));
 		}
 
 		if ($item instanceof ProjectileItem) {

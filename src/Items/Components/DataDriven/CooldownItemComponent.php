@@ -23,6 +23,7 @@
 namespace Nexly\Items\Components\DataDriven;
 
 use Attribute;
+use Nexly\Items\Components\DataDriven\Types\CooldownActionType;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\StringTag;
@@ -35,8 +36,12 @@ class CooldownItemComponent extends DataDrivenItemComponent
 {
 	public function __construct(
 		protected float $duration,
-		protected string $category = ""
+		protected string $category = "",
+		protected ?CooldownActionType $type = null
 	) {
+		if (!is_finite($duration) || $duration < 0.0) {
+			throw new \InvalidArgumentException("Cooldown duration must be a finite non-negative number of seconds.");
+		}
 	}
 
 	/**
@@ -52,8 +57,14 @@ class CooldownItemComponent extends DataDrivenItemComponent
 	 */
 	public function toNBT() : CompoundTag
 	{
-		return CompoundTag::create()
+		$nbt = CompoundTag::create()
 			->setTag("duration", new FloatTag($this->duration))
 			->setTag("category", new StringTag($this->category));
+
+		if ($this->type !== null) {
+			$nbt->setTag("type", new StringTag($this->type->getValue()));
+		}
+
+		return $nbt;
 	}
 }

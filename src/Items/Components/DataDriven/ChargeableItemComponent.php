@@ -38,6 +38,9 @@ class ChargeableItemComponent extends DataDrivenItemComponent
 		protected float $movementModifier,
 		protected string $onComplete = "",
 	) {
+		if (!is_finite($movementModifier) || $movementModifier < 0.0 || $movementModifier > 1.0) {
+			throw new \InvalidArgumentException("Movement modifier must be between 0.0 and 1.0.");
+		}
 	}
 
 	/**

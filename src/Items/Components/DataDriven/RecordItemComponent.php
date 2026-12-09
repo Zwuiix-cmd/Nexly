@@ -24,6 +24,7 @@ namespace Nexly\Items\Components\DataDriven;
 
 use Attribute;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\StringTag;
 
@@ -35,9 +36,15 @@ class RecordItemComponent extends DataDrivenItemComponent
 {
 	public function __construct(
 		protected string $sound,
-		protected int $duration = 20,
+		protected float $duration = 20.0,
 		protected int $signal = 1
 	) {
+		if (!is_finite($duration) || $duration < 0.0) {
+			throw new \InvalidArgumentException("Record duration must be a finite non-negative number of seconds.");
+		}
+		if ($signal < 1 || $signal > 13) {
+			throw new \InvalidArgumentException("Comparator signal must be between 1 and 13.");
+		}
 	}
 
 	/**
@@ -55,7 +62,7 @@ class RecordItemComponent extends DataDrivenItemComponent
 	{
 		return CompoundTag::create()
 			->setTag("sound_event", new StringTag($this->sound))
-			->setTag("duration", new IntTag($this->duration))
+			->setTag("duration", new FloatTag($this->duration))
 			->setTag("comparator_signal", new IntTag($this->signal));
 	}
 }
