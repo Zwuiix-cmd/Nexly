@@ -51,10 +51,12 @@ class BlockComponentIds
 	public const SUPPORT = "minecraft:support";
 	public const PRECIPITATION_INTERACTIONS = "minecraft:precipitation_interactions";
 	public const CHEST_OBSTRUCTION = "minecraft:chest_obstruction";
+	public const CLIMBABLE = "minecraft:climbable";
 	public const SOUND = "minecraft:sound";
 	public const BLOCK_ENTITY = "minecraft:block_entity";
 	public const ENCHANTMENT_POWER_TRANSMITTER = "minecraft:enchantment_power_transmitter";
 	public const INSTRUMENT_SOUND = "minecraft:instrument_sound";
+	public const JUKEBOX_PLAYLIST_SOURCE = "minecraft:jukebox_playlist_source";
 	public const NEIGHBOR_CHANGE = "minecraft:neighbor_change";
 	public const VIBRATION_PROPERTIES = "minecraft:vibration_properties";
 	public const CRAFTING_TABLE = "minecraft:crafting_table";

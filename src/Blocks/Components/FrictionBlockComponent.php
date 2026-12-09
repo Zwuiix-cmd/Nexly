@@ -35,7 +35,7 @@ class FrictionBlockComponent extends BlockComponent
 	public function __construct(
 		protected float $value = 0.0,
 	) {
-		if ($this->value < 0.0 || $this->value > 0.9) {
+		if (!is_finite($this->value) || $this->value < 0.0 || $this->value > 0.9) {
 			throw new \InvalidArgumentException("Friction value must be between 0.0 and 0.9");
 		}
 	}

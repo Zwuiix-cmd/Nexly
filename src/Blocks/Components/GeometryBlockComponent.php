@@ -54,7 +54,8 @@ class GeometryBlockComponent extends BlockComponent
 		protected bool                   $ignoreGeometryForIsSolid = true,
 		protected bool                   $needsLegacyTopRotation = false,
 		protected bool                   $useBlockTypeLightAbsorption = false,
-		protected ?CompoundTag                    $boneVisibility = null
+		protected ?CompoundTag           $boneVisibility = null,
+		protected bool                   $isV1Fullblock = false,
 	) {
 		$this->boneVisibility ??= CompoundTag::create();
 		if (is_array($uvLock) && count($uvLock) > 64) {
@@ -97,6 +98,7 @@ class GeometryBlockComponent extends BlockComponent
 			->setTag("ignoreGeometryForIsSolid", new ByteTag($this->ignoreGeometryForIsSolid))
 			->setTag("needsLegacyTopRotation", new ByteTag($this->needsLegacyTopRotation))
 			->setTag("useBlockTypeLightAbsorption", new ByteTag($this->useBlockTypeLightAbsorption))
+			->setTag("isV1Fullblock", new ByteTag($this->isV1Fullblock))
 			->setTag("culling_shape", new StringTag($this->cullingShape));
 
 		if ($this->nWayVisualRotation !== null) {
