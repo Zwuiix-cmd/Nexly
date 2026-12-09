@@ -31,7 +31,7 @@ class ItemRegistryEvent extends Event
 {
 	protected int $count = 0;
 
-	public function register(string $stringId, Item $item, CreativeInfo $creativeInfo = null) : self
+	public function register(string $stringId, Item $item, ?CreativeInfo $creativeInfo = null) : self
 	{
 		NexlyItems::register($stringId, $item, $creativeInfo);
 		$this->count++;

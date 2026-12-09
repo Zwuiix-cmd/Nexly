@@ -22,13 +22,10 @@
 
 namespace Nexly\Blocks\Components\Types;
 
-use pocketmine\nbt\NBT;
+use InvalidArgumentException;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
-use function array_map;
-use function array_values;
 
 class LiquidRule
 {
@@ -42,21 +39,20 @@ class LiquidRule
 		protected array             $stopsLiquidFlowingFromDirection = [],
 		protected ?bool             $useLiquidClipping = null,
 	) {
+		if ($this->stopsLiquidFlowingFromDirection !== []) {
+			throw new InvalidArgumentException("Directional liquid flow flags are not yet mapped to the Bedrock network bitmask.");
+		}
 	}
 
 	public function toNBT() : CompoundTag
 	{
-		$liquidsDirection = array_map(
-			fn (string $direction) => new StringTag($direction),
-			$this->stopsLiquidFlowingFromDirection
-		);
 		$nbt = CompoundTag::create()
 			->setTag("canContainLiquid", new ByteTag($this->canContainLiquid))
 			->setTag("liquidType", new StringTag($this->liquidType))
 			->setTag("onLiquidTouches", new StringTag($this->onLiquidTouches))
-			->setTag("stopsLiquidFromDirection", new ListTag(array_values($liquidsDirection), NBT::TAG_String));
+			->setTag("stopsLiquidFromDirection", new ByteTag(0));
 		if ($this->useLiquidClipping !== null) {
-			$nbt->setTag("useLiquidClipping", new ByteTag($this->useLiquidClipping));
+			$nbt->setTag("use_liquid_clipping", new ByteTag($this->useLiquidClipping));
 		}
 		return $nbt;
 	}

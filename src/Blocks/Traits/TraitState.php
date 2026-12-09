@@ -22,15 +22,15 @@
 
 namespace Nexly\Blocks\Traits;
 
-use pocketmine\nbt\NBT;
-use pocketmine\nbt\tag\ListTag;
-use pocketmine\nbt\tag\StringTag;
+use pocketmine\nbt\tag\ByteTag;
+use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\Tag;
-use function array_map;
 use function array_unique;
 use function array_values;
 use function in_array;
-use function str_replace;
+use function str_starts_with;
+use function str_contains;
+use function substr;
 
 class TraitState
 {
@@ -39,21 +39,27 @@ class TraitState
 
 	public function __construct(string ...$states)
 	{
-		$this->enabledTraits = array_values(array_unique($states));
+		$normalizedStates = [];
+		foreach ($states as $state) {
+			if (str_starts_with($state, 'minecraft:')) {
+				$state = substr($state, 10);
+			} elseif (str_contains($state, ':')) {
+				throw new \InvalidArgumentException("Trait state identifiers must use the minecraft namespace.");
+			}
+			if ($state === '') {
+				throw new \InvalidArgumentException("Trait state identifiers cannot be empty.");
+			}
+			$normalizedStates[] = $state;
+		}
+		$this->enabledTraits = array_values(array_unique($normalizedStates));
 
-		$directionsCount = 0;
-		if ($this->isCardinal()) {
-			$directionsCount++;
+		$hasSixteenWayRotation = in_array(TraitStateId::SIXTEEN_WAY_ROTATION, $this->enabledTraits, true);
+		$hasCornerAndCardinal = in_array(TraitStateId::CORNER_AND_CARDINAL_DIRECTION, $this->enabledTraits, true);
+		if ($hasSixteenWayRotation && ($this->isCardinal() || $this->isFacing() || $hasCornerAndCardinal)) {
+			throw new \InvalidArgumentException("sixteen_way_rotation cannot be combined with cardinal_direction, facing_direction, or corner_and_cardinal_direction.");
 		}
-		if ($this->isFacing()) {
-			$directionsCount++;
-		}
-		if (in_array(TraitStateId::SIXTEEN_WAY_ROTATION, $this->enabledTraits, true)) {
-			$directionsCount++;
-		}
-
-		if ($directionsCount > 1) {
-			throw new \InvalidArgumentException("A trait cannot combine cardinal_direction, facing_direction, or sixteen_way_rotation. Choose only one.");
+		if ($hasCornerAndCardinal && $this->isCardinal()) {
+			throw new \InvalidArgumentException("corner_and_cardinal_direction already provides cardinal_direction; do not enable both.");
 		}
 	}
 
@@ -82,6 +88,11 @@ class TraitState
 			if ($stateValue === TraitStateId::CORNER_AND_CARDINAL_DIRECTION) {
 				$names[] = 'minecraft:corner';
 				$names[] = 'minecraft:cardinal_direction';
+			} elseif ($stateValue === TraitStateId::CARDINAL_CONNECTIONS) {
+				$names[] = 'minecraft:connection_north';
+				$names[] = 'minecraft:connection_south';
+				$names[] = 'minecraft:connection_east';
+				$names[] = 'minecraft:connection_west';
 			} else {
 				$names[] = 'minecraft:' . $stateValue;
 			}
@@ -90,37 +101,48 @@ class TraitState
 	}
 
 	/**
-	 * @param ListTag $nbt
+	 * @param CompoundTag $nbt
 	 */
 	public static function fromNBT(Tag $nbt) : self
 	{
+		if (!$nbt instanceof CompoundTag) {
+			throw new \InvalidArgumentException("Trait enabled_states must be a compound of byte flags.");
+		}
 		$rawNames = [];
-		/** @var StringTag $tag */
-		foreach ($nbt as $tag) {
-			$rawNames[] = $tag->getValue();
+		foreach ($nbt as $name => $tag) {
+			if (!$tag instanceof ByteTag) {
+				throw new \InvalidArgumentException("Trait enabled_states must contain only byte flags.");
+			}
+			if ($tag->getValue() !== 0 && $tag->getValue() !== false) {
+				$rawNames[] = $name;
+			}
 		}
 
-		$hasCorner = in_array('minecraft:corner', $rawNames, true);
-		$hasCardinal = in_array('minecraft:cardinal_direction', $rawNames, true);
+		$hasCorner = in_array('corner', $rawNames, true) || in_array('minecraft:corner', $rawNames, true);
+		$hasCardinal = in_array('cardinal_direction', $rawNames, true) || in_array('minecraft:cardinal_direction', $rawNames, true);
 
 		$states = [];
 		foreach ($rawNames as $rawName) {
-			if ($rawName === 'minecraft:corner') {
+			if ($rawName === 'corner' || $rawName === 'minecraft:corner') {
 				continue;
 			}
-			if ($rawName === 'minecraft:cardinal_direction' && $hasCorner) {
+			if (($rawName === 'cardinal_direction' || $rawName === 'minecraft:cardinal_direction') && $hasCorner) {
 				$states[] = TraitStateId::CORNER_AND_CARDINAL_DIRECTION;
 				continue;
 			}
 
-			$states[] = str_replace('minecraft:', '', $rawName);
+			$states[] = $rawName;
 		}
 
 		return new self(...$states);
 	}
 
-	public function toNBT() : ListTag
+	public function toNBT() : CompoundTag
 	{
-		return new ListTag(array_map(fn (string $name) => new StringTag($name), $this->getEnabledTraits()), NBT::TAG_String);
+		$enabledStates = CompoundTag::create();
+		foreach ($this->getEnabledTraits() as $name) {
+			$enabledStates->setByte($name, 1);
+		}
+		return $enabledStates;
 	}
 }

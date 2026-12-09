@@ -37,12 +37,14 @@ class BlockEntityBlockComponent extends BlockComponent
 	/**
 	 * @param bool    $entityStorage  Requires format version 1.26.60 and Upcoming Creator Features.
 	 * @param ?string $containerTitle Requires format version 1.26.60 and Upcoming Creator Features.
+	 * @param bool    $showUiOnInteraction Whether interacting with a container opens its UI.
 	 */
 	public function __construct(
 		private readonly bool $dynamicProperties = false,
 		private readonly ?int $containerSlotCount = null,
 		private readonly bool $entityStorage = false,
 		private readonly ?string $containerTitle = null,
+		private readonly bool $showUiOnInteraction = true,
 	) {
 		if ($containerSlotCount !== null && ($containerSlotCount < 1 || $containerSlotCount > 54)) {
 			throw new InvalidArgumentException("Container slot count must be between 1 and 54.");
@@ -69,8 +71,9 @@ class BlockEntityBlockComponent extends BlockComponent
 			$nbt->setTag("entity_storage", new ByteTag(true));
 		}
 
-		if ($this->containerSlotCount !== null || $this->containerTitle !== null) {
-			$container = CompoundTag::create();
+		if ($this->containerSlotCount !== null || $this->containerTitle !== null || !$this->showUiOnInteraction) {
+			$container = CompoundTag::create()
+				->setTag("showUiOnInteraction", new ByteTag($this->showUiOnInteraction));
 			if ($this->containerSlotCount !== null) {
 				$container->setTag("slot_count", new IntTag($this->containerSlotCount));
 			}

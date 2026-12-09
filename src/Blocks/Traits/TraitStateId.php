@@ -31,4 +31,5 @@ class TraitStateId
 	public const SIXTEEN_WAY_ROTATION = 'sixteen_way_rotation';
 	public const CORNER_AND_CARDINAL_DIRECTION = 'corner_and_cardinal_direction';
 	public const MULTI_BLOCK_PART = 'multi_block_part';
+	public const CARDINAL_CONNECTIONS = 'cardinal_connections';
 }

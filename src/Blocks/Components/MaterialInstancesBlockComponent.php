@@ -39,6 +39,14 @@ class MaterialInstancesBlockComponent extends BlockComponent
 		protected array $materials,
 		protected ?CompoundTag $mappings = null
 	) {
+		if (count($materials) > 64) {
+			throw new \InvalidArgumentException("At most 64 material instances are allowed.");
+		}
+		foreach ($materials as $material) {
+			if (!$material instanceof Material) {
+				throw new \InvalidArgumentException("Material instances must contain Material values.");
+			}
+		}
 		$this->mappings ??= CompoundTag::create();
 	}
 

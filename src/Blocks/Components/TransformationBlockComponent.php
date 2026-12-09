@@ -77,12 +77,12 @@ class TransformationBlockComponent extends BlockComponent
 			->setTag("TX", new FloatTag($this->translation->getX()))
 			->setTag("TY", new FloatTag($this->translation->getY()))
 			->setTag("TZ", new FloatTag($this->translation->getZ()))
-			->setTag("RPX", new FloatTag($this->rotationPivot->getX()))
-			->setTag("RPY", new FloatTag($this->rotationPivot->getY()))
-			->setTag("RPZ", new FloatTag($this->rotationPivot->getZ()))
-			->setTag("SPX", new FloatTag($this->scalePivot->getX()))
-			->setTag("SPY", new FloatTag($this->scalePivot->getY()))
-			->setTag("SPZ", new FloatTag($this->scalePivot->getZ()))
+			->setTag("RXP", new FloatTag($this->rotationPivot->getX()))
+			->setTag("RYP", new FloatTag($this->rotationPivot->getY()))
+			->setTag("RZP", new FloatTag($this->rotationPivot->getZ()))
+			->setTag("SXP", new FloatTag($this->scalePivot->getX()))
+			->setTag("SYP", new FloatTag($this->scalePivot->getY()))
+			->setTag("SZP", new FloatTag($this->scalePivot->getZ()))
 			->setTag("hasJsonVersionBeforeValidation", new ByteTag($this->hasJsonVersionBeforeValidation));
 	}
 }

@@ -23,9 +23,9 @@
 namespace Nexly\Blocks\Components\Types;
 
 use pocketmine\nbt\NBT;
+use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
-use pocketmine\nbt\tag\StringTag;
 use function array_map;
 
 class PlacementCondition
@@ -49,14 +49,29 @@ class PlacementCondition
 	{
 		$condition = CompoundTag::create();
 
-		if (!empty($this->allowedFaces)) {
-			$condition->setTag('allowed_faces', new ListTag(
-				array_map(fn (string $face) => new StringTag($face), $this->allowedFaces),
-				NBT::TAG_String
-			));
+		$faceFlags = [
+			PlacementFace::DOWN => 1 << 0,
+			PlacementFace::UP => 1 << 1,
+			PlacementFace::NORTH => 1 << 2,
+			PlacementFace::SOUTH => 1 << 3,
+			PlacementFace::WEST => 1 << 4,
+			PlacementFace::EAST => 1 << 5,
+		];
+		$allowedFaces = $this->allowedFaces === [] ? 0b111111 : 0;
+		foreach ($this->allowedFaces as $face) {
+			if ($face === PlacementFace::ALL) {
+				$allowedFaces |= 0b111111;
+			} elseif ($face === PlacementFace::SIDE) {
+				$allowedFaces |= $faceFlags[PlacementFace::NORTH] | $faceFlags[PlacementFace::SOUTH] | $faceFlags[PlacementFace::WEST] | $faceFlags[PlacementFace::EAST];
+			} elseif (isset($faceFlags[$face])) {
+				$allowedFaces |= $faceFlags[$face];
+			} else {
+				throw new \InvalidArgumentException("Unknown allowed placement face: " . $face);
+			}
 		}
+		$condition->setTag('allowed_faces', new ByteTag($allowedFaces));
 		if (!empty($this->blockFilter)) {
-			$condition->setTag('block_filter', new ListTag(
+			$condition->setTag('block_filters', new ListTag(
 				array_map(fn (NbtDescriptor $filter) => $filter->toNBT(), $this->blockFilter),
 				NBT::TAG_Compound
 			));

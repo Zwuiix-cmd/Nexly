@@ -81,7 +81,6 @@ class Nexly extends PluginBase
 
 		$monitor = SimplePacketHandler::createMonitor($this);
 		$monitor->monitorOutgoing(function (StartGamePacket $pk, NetworkSession $target) : void {
-			$pk->blockNetworkIdsAreHashes = true; // Always true for Nexly
 			$pk->blockPalette = array_merge($pk->blockPalette, BlockMappings::getInstance()->getEntries());
 		});
 

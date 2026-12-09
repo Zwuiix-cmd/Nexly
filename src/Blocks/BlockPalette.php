@@ -32,6 +32,7 @@ use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\Utils;
 use ReflectionProperty;
+use function array_values;
 use function count;
 use function hash;
 use function hexdec;
@@ -84,46 +85,6 @@ class BlockPalette
 		}
 	}
 
-	/**
-	 * Sorts the states using the fnv164 hash of their names.
-	 */
-	protected function sort(array $states, ?array &$sortedStates, ?array &$stateDataToStateIdLookup) : void
-	{
-		if ($stateDataToStateIdLookup === null) {
-			$stateDataToStateIdLookup = [];
-		}
-		if ($sortedStates === null) {
-			$sortedStates = [];
-		}
-
-		foreach ($states as $name => $blockStates) {
-			$numberState = count($blockStates);
-
-			foreach ($blockStates as $_ => $blockState) {
-				$data = BlockStateDictionaryEntry::decodeStateProperties($blockState->getRawStateProperties());
-				ksort($data);
-
-				$test = CompoundTag::create();
-				foreach (Utils::stringifyKeys($data) as $key => $state) {
-					$test->setTag($key, $state);
-				}
-
-				$tag = CompoundTag::create()
-					->setString("name", $blockState->getStateName())
-					->setTag("states", $test);
-
-				$stateId = self::fnv1a32Nbt($tag);
-				if ($numberState === 1) {
-					$stateDataToStateIdLookup[$name] = $stateId;
-				} else {
-					$stateDataToStateIdLookup[$name][$blockState->getRawStateProperties()] = $stateId;
-				}
-
-				$sortedStates[$stateId] = $blockState;
-			}
-		}
-	}
-
 	public static function fnv1a32Nbt(CompoundTag $tag) : int
 	{
 		if ($tag->getString("name", "") === "minecraft:unknown") {
@@ -148,33 +109,88 @@ class BlockPalette
 	}
 
 	/**
+	 * Sorts the states using PocketMine's Bedrock network ID hashes.
+	 */
+	protected function sort(array $states, ?array &$sortedStates, ?array &$stateDataToStateIdLookup) : void
+	{
+		if ($stateDataToStateIdLookup === null) {
+			$stateDataToStateIdLookup = [];
+		}
+		if ($sortedStates === null) {
+			$sortedStates = [];
+		}
+
+		foreach ($states as $name => $blockStates) {
+			$numberState = count($blockStates);
+
+			foreach ($blockStates as $blockState) {
+				$stateId = $blockState->getNetworkIdHash();
+				if ($numberState === 1) {
+					$stateDataToStateIdLookup[$name] = $stateId;
+				} else {
+					$stateDataToStateIdLookup[$name][$blockState->getRawStateProperties()] = $stateId;
+				}
+
+				if (isset($sortedStates[$stateId])) {
+					$existingState = $sortedStates[$stateId];
+					throw new \InvalidArgumentException(
+						"Blockstate network ID collision between {$existingState->getStateName()} and {$blockState->getStateName()} ($stateId)"
+					);
+				}
+				$sortedStates[$stateId] = $blockState;
+			}
+		}
+	}
+
+	/**
 	 * Sorts the block palette to match the order of the Java edition.
 	 */
 	public function apply() : void
 	{
 		$translator = $instance = TypeConverter::getInstance()->getBlockTranslator();
 		$dictionary = $instance->getBlockStateDictionary();
+		$networkIdsAreHashes = $dictionary->useBlockNetworkIdsHashes();
 
 		$bedrockKnownStates = new ReflectionProperty($dictionary, "states");
 		$stateDataToStateIdLookup = new ReflectionProperty($dictionary, "stateDataToStateIdLookup");
 		$idMetaToStateIdLookupCache = new ReflectionProperty($dictionary, "idMetaToStateIdLookupCache");
 		$fallbackStateId = new ReflectionProperty($instance, "fallbackStateId");
 		$networkIdCache = new ReflectionProperty($instance, "networkIdCache");
-		$states = [];
-
-		foreach ($dictionary->getStates() as $state) {
-			$states[$state->getStateName()][] = $state;
-		}
-
-		// To sort the block palette we first have to split the palette up in to groups of states. We only want to sort
-		// using the name of the block, and keeping the order of the existing states.
-		foreach ($this->getStates() as $state) {
-			$states[$state->getStateName()][] = $state;
-		}
-
 		$sortedStates = [];
 		$stateDataToStateIdLookupValue = [];
-		$this->sort($states, $sortedStates, $stateDataToStateIdLookupValue);
+		$uniqueStates = [];
+		$seenStates = [];
+		foreach ([...array_values($dictionary->getStates()), ...$this->getStates()] as $state) {
+			$key = $state->getStateName() . "\0" . $state->getRawStateProperties();
+			if (isset($seenStates[$key])) {
+				continue;
+			}
+			$seenStates[$key] = true;
+			$uniqueStates[] = $state;
+		}
+
+		if ($networkIdsAreHashes) {
+			$states = [];
+			foreach ($uniqueStates as $state) {
+				$states[$state->getStateName()][] = $state;
+			}
+			$this->sort($states, $sortedStates, $stateDataToStateIdLookupValue);
+		} else {
+			// With sequential network IDs, keep the canonical palette order intact and append custom states.
+			$stateCounts = [];
+			foreach ($uniqueStates as $state) {
+				$stateCounts[$state->getStateName()] = ($stateCounts[$state->getStateName()] ?? 0) + 1;
+			}
+			foreach ($uniqueStates as $stateId => $state) {
+				$sortedStates[$stateId] = $state;
+				$name = $state->getStateName();
+				if ($stateCounts[$name] === 1) {
+					$stateDataToStateIdLookupValue[$name] = $stateId;
+				} else {
+					$stateDataToStateIdLookupValue[$name][$state->getRawStateProperties()] = $stateId;
+				}
+			}
+		}
 		$dictionary = $translator->getBlockStateDictionary();
 		$bedrockKnownStates->setValue($dictionary, $sortedStates);
 		$stateDataToStateIdLookup->setValue($dictionary, $stateDataToStateIdLookupValue);

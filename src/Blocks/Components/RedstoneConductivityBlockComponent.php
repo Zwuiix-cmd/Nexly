@@ -46,7 +46,7 @@ class RedstoneConductivityBlockComponent extends BlockComponent
 	public function toNBT() : CompoundTag
 	{
 		return CompoundTag::create()
-			->setTag('allows_wire_to_step_down', new ByteTag($this->allowsWireToStepDown))
-			->setTag('redstone_conductor', new ByteTag($this->redstoneConductor));
+			->setTag('allowsWireToStepDown', new ByteTag($this->allowsWireToStepDown))
+			->setTag('redstoneConductor', new ByteTag($this->redstoneConductor));
 	}
 }

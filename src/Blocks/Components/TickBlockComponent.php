@@ -39,6 +39,9 @@ class TickBlockComponent extends BlockComponent
 		protected int $max = 60,
 		protected bool $looping = true
 	) {
+		if ($min < 0 || $max < $min || $max > 2147483647) {
+			throw new \InvalidArgumentException("Tick interval must satisfy 0 <= min <= max <= 2147483647.");
+		}
 	}
 
 	public function getName() : string

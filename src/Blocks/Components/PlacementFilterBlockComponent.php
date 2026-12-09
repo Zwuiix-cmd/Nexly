@@ -37,6 +37,11 @@ class PlacementFilterBlockComponent extends BlockComponent
 	public function __construct(
 		protected array $conditions,
 	) {
+		foreach ($conditions as $condition) {
+			if (!$condition instanceof PlacementCondition) {
+				throw new \InvalidArgumentException("Placement filters accept only PlacementCondition values.");
+			}
+		}
 	}
 
 	public function getName() : string

@@ -38,11 +38,14 @@ class Material
 		protected float  $ambientOcclusion = 1.0,
 		protected bool   $faceDimming = true,
 		protected bool   $isotropic = false,
-		protected bool   $packedBools = false,
+		protected int|bool|null $packedBools = null,
 		protected bool   $alphaMaskedTint = false,
 	) {
-		if ($ambientOcclusion < 0.0 || $ambientOcclusion > 10.0) {
+		if (!is_finite($ambientOcclusion) || $ambientOcclusion < 0.0 || $ambientOcclusion > 10.0) {
 			throw new InvalidArgumentException("Ambient occlusion must be between 0.0 and 10.0.");
+		}
+		if (is_int($packedBools) && ($packedBools < -128 || $packedBools > 127)) {
+			throw new InvalidArgumentException("Packed material flags must fit a signed NBT byte.");
 		}
 	}
 
@@ -56,9 +59,13 @@ class Material
 	 */
 	public function toNBT() : CompoundTag
 	{
+		$packedBools = $this->packedBools ??
+			($this->faceDimming ? 1 : 0) |
+			($this->isotropic ? 1 << 1 : 0) |
+			($this->alphaMaskedTint ? 1 << 3 : 0);
 		return CompoundTag::create()
 			->setTag("ambient_occlusion", new FloatTag($this->ambientOcclusion))
-			->setTag("packed_bools", new ByteTag($this->packedBools))
+			->setTag("packed_bools", new ByteTag($packedBools))
 			->setTag("render_method", new StringTag($this->renderMethod))
 			->setTag("texture", new StringTag($this->texture))
 			->setTag("alpha_masked_tint", new ByteTag($this->alphaMaskedTint))
