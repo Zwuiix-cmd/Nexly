@@ -1,5 +1,5 @@
 name: Nexly
-version: 1.0.7
+version: 2.0.0
 main: Nexly\Nexly
 src-namespace-prefix: Nexly
 api: 5.52.0
