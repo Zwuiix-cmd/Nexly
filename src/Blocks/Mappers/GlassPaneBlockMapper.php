@@ -41,8 +41,8 @@ class GlassPaneBlockMapper extends BlockMapper
 		$w = $states[StateNames::MC_CONNECTION_WEST];
 		$e = $states[StateNames::MC_CONNECTION_EAST];
 
-		$minX = $e ? -8 : -1;
-		$maxX = $w ? 8 : 1;
+		$minX = $w ? -8 : -1;
+		$maxX = $e ? 8 : 1;
 
 		$minZ = $n ? -8 : -1;
 		$maxZ = $s ? 8 : 1;
@@ -54,11 +54,11 @@ class GlassPaneBlockMapper extends BlockMapper
 
 		$collisions = [];
 
-		if ($n || $s) {
-			$collisions[] = new BoxCollision(new Vector3(-1, 0, $minZ), new Vector3(2, 16, $maxZ - $minZ));
-		}
 		if ($w || $e) {
 			$collisions[] = new BoxCollision(new Vector3($minX, 0, -1), new Vector3($maxX - $minX, 16, 2));
+		}
+		if ($n || $s) {
+			$collisions[] = new BoxCollision(new Vector3(-1, 0, $minZ), new Vector3(2, 16, $maxZ - $minZ));
 		}
 		if (!$n && !$s && !$w && !$e) {
 			$collisions[] = new BoxCollision(new Vector3(-1, 0, -1), new Vector3(2, 16, 2));

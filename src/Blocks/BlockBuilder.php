@@ -892,7 +892,7 @@ class BlockBuilder
 				$this->addComponent(new SupportBlockComponent($shape));
 			}
 
-			$this->addComponent(new SelectionBoxBlockComponent($hasCollision));
+			$this->addComponent(new SelectionBoxBlockComponent(true));
 			$this->addComponent(new OnPlayerPlacingBlockComponent());
 		}
 

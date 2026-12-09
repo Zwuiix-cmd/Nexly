@@ -45,8 +45,8 @@ class WallBlockMapper extends BlockMapper
 		$hasE = $states[StateNames::WALL_CONNECTION_TYPE_EAST] !== $none;
 		$hasPost = $states[StateNames::WALL_POST_BIT];
 
-		$minX = $hasE ? -8 : -4;
-		$maxX = $hasW ? 8 : 4;
+		$minX = $hasW ? -8 : -4;
+		$maxX = $hasE ? 8 : 4;
 		$minZ = $hasN ? -8 : -4;
 		$maxZ = $hasS ? 8 : 4;
 
@@ -64,9 +64,14 @@ class WallBlockMapper extends BlockMapper
 			new Vector3($minX, 0, $minZ),
 			new Vector3($maxX - $minX, 24, $maxZ - $minZ)
 		);
+		$hasTallConnection = $hasPost ||
+			$states[StateNames::WALL_CONNECTION_TYPE_NORTH] === StateValues::WALL_CONNECTION_TYPE_NORTH_TALL ||
+			$states[StateNames::WALL_CONNECTION_TYPE_SOUTH] === StateValues::WALL_CONNECTION_TYPE_SOUTH_TALL ||
+			$states[StateNames::WALL_CONNECTION_TYPE_WEST] === StateValues::WALL_CONNECTION_TYPE_WEST_TALL ||
+			$states[StateNames::WALL_CONNECTION_TYPE_EAST] === StateValues::WALL_CONNECTION_TYPE_EAST_TALL;
 		$boxSelection = new BoxCollision(
 			new Vector3($minX, 0, $minZ),
-			new Vector3($maxX - $minX, 13, $maxZ - $minZ)
+			new Vector3($maxX - $minX, $hasTallConnection ? 15.9984 : 13, $maxZ - $minZ)
 		);
 
 		$expr = MolangHelper::and(

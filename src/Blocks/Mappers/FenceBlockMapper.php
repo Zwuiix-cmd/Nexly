@@ -41,8 +41,8 @@ class FenceBlockMapper extends BlockMapper
 		$w = $states[StateNames::MC_CONNECTION_WEST];
 		$e = $states[StateNames::MC_CONNECTION_EAST];
 
-		$minX = $e ? -8 : -2;
-		$maxX = $w ? 8 : 2;
+		$minX = $w ? -8 : -2;
+		$maxX = $e ? 8 : 2;
 
 		$minZ = $n ? -8 : -2;
 		$maxZ = $s ? 8 : 2;
