@@ -30,6 +30,7 @@ use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
+use pocketmine\nbt\tag\StringTag;
 use function array_map;
 use function count;
 
@@ -46,8 +47,8 @@ class CollisionBoxBlockComponent extends BlockComponent
 		protected bool $enabled,
 		protected array $collisions = [],
 	) {
-		if (count($collisions) > 16) {
-			throw new InvalidArgumentException("A collision component supports at most 16 boxes.");
+		if (count($collisions) > 32) {
+			throw new InvalidArgumentException("A collision component supports at most 32 boxes.");
 		}
 
 		foreach ($collisions as $collision) {
@@ -56,7 +57,7 @@ class CollisionBoxBlockComponent extends BlockComponent
 			}
 		}
 
-		if (empty($this->collisions)) {
+		if ($this->enabled && empty($this->collisions)) {
 			$this->collisions[] = new BoxCollision(new Vector3(-8.0, 0.0, -8.0), new Vector3(16.0, 16.0, 16.0));
 		}
 	}
@@ -76,12 +77,14 @@ class CollisionBoxBlockComponent extends BlockComponent
 	{
 		return CompoundTag::create()
 			->setTag("enabled", new ByteTag($this->enabled))
+			->setTag("shape", new StringTag(""))
+			->setTag("useVoxelShapes", new ByteTag(false))
 			->setTag(
 				"boxes",
 				new ListTag(
 					array_map(
-						fn (BoxCollision $collision) => $collision->toNBT(true),
-						$this->collisions
+						fn (BoxCollision $collision) => $collision->toCollisionNBT(),
+						$this->enabled ? $this->collisions : []
 					),
 					NBT::TAG_Compound
 				)

@@ -63,10 +63,10 @@ class SelectionBoxBlockComponent extends BlockComponent
 				new BoxCollision(
 					new Vector3(-8.0, 0.0, -8.0),
 					match(true) {
-						$block instanceof Carrot => new Vector3(16.0, (($age + 1.0) * (1 / $block::MAX_AGE)) * 0.7 * 16, 16.0),
-						$block instanceof Potato, $block instanceof Beetroot => new Vector3(16.0, (($age + 1.0) * (1 / $block::MAX_AGE)) * 0.6 * 16, 16.0),
+						$block instanceof Carrot => new Vector3(16.0, (($age + 1.0) / ($block::MAX_AGE + 1)) * 0.7 * 16, 16.0),
+						$block instanceof Potato, $block instanceof Beetroot => new Vector3(16.0, (($age + 1.0) / ($block::MAX_AGE + 1)) * 0.6 * 16, 16.0),
 						$block instanceof NetherWartPlant => new Vector3(16.0, ($age + 1.0) * 0.25 * 16, 16.0),
-						default => new Vector3(16.0, ($age + 1) * (1 / ($block::MAX_AGE ?? 7)) * 16, 16.0),
+						default => new Vector3(16.0, (($age + 1) / (($block::MAX_AGE ?? 7) + 1)) * 16, 16.0),
 					}
 				)
 			]
@@ -91,7 +91,7 @@ class SelectionBoxBlockComponent extends BlockComponent
 				->setTag("enabled", new ByteTag($this->enabled));
 		}
 
-		return $this->collisions[array_key_first($this->collisions)]->toNBT(false)
+		return $this->collisions[array_key_first($this->collisions)]->toSelectionNBT()
 			->setTag("enabled", new ByteTag($this->enabled));
 	}
 }

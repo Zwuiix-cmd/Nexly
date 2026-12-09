@@ -56,6 +56,7 @@ use Nexly\Blocks\Components\SelectionBoxBlockComponent;
 use Nexly\Blocks\Components\SupportBlockComponent;
 use Nexly\Blocks\Components\TickBlockComponent;
 use Nexly\Blocks\Components\Types\BreathabilityType;
+use Nexly\Blocks\Components\Types\BoxCollision;
 use Nexly\Blocks\Components\Types\Material;
 use Nexly\Blocks\Components\Types\MaterialType;
 use Nexly\Blocks\Components\Types\MovementType;
@@ -72,9 +73,12 @@ use Nexly\Blocks\Permutations\BlockProperty;
 use Nexly\Blocks\Permutations\CartesianProduct;
 use Nexly\Blocks\Permutations\Permutation;
 use Nexly\Blocks\Traits\BlockTrait;
+use Nexly\Blocks\Traits\TraitId;
+use Nexly\Blocks\Traits\TraitStateId;
 use Nexly\Blocks\Vanilla\HeadBlock;
 use Nexly\Events\Impl\BlockLoaderEvent;
 use Nexly\Helpers\ComponentHelper;
+use Nexly\Helpers\NbtTagValidator;
 use Nexly\Items\Components\DataDriven\DataDrivenItemBuilder;
 use Nexly\Items\Components\DataDriven\DataDrivenItemComponent;
 use Nexly\Items\Components\DataDriven\Property\PropertyItemComponent;
@@ -128,6 +132,9 @@ use pocketmine\data\bedrock\item\SavedItemData;
 use pocketmine\data\bedrock\item\upgrade\LegacyItemIdToStringIdMap;
 use pocketmine\item\ItemBlock;
 use pocketmine\item\StringToItemParser;
+use pocketmine\item\VanillaItems;
+use pocketmine\math\AxisAlignedBB;
+use pocketmine\math\Vector3;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
@@ -145,6 +152,7 @@ use pocketmine\world\format\io\GlobalBlockStateHandlers as BlockStateHandlers;
 use pocketmine\world\format\io\GlobalItemDataHandlers as ItemDataHandlers;
 use ReflectionClass;
 use function array_map;
+use function array_values;
 use function base64_encode;
 use function count;
 use function explode;
@@ -157,7 +165,9 @@ use function is_null;
 use function is_string;
 use function json_encode;
 use function max;
+use function min;
 use function str_contains;
+use function str_starts_with;
 use function strtolower;
 use const JSON_THROW_ON_ERROR;
 use const PHP_INT_MAX;
@@ -205,7 +215,7 @@ class BlockBuilder
 	 */
 	public function setStringId(string $stringId) : self
 	{
-		if (str_contains("minecraft:", $stringId)) {
+		if (str_starts_with($stringId, "minecraft:")) {
 			throw new \InvalidArgumentException("Custom block string ID cannot contain the 'minecraft:' namespace.");
 		}
 
@@ -448,8 +458,110 @@ class BlockBuilder
 	 */
 	public function addTrait(BlockTrait $trait) : self
 	{
+		foreach ($this->traits as $existingTrait) {
+			if ($existingTrait->getId() === $trait->getId()) {
+				throw new \InvalidArgumentException("Block trait '{$trait->getId()}' was added more than once.");
+			}
+		}
 		$this->traits[] = $trait;
 		return $this;
+	}
+
+	/** @internal */
+	protected function validateTraits() : void
+	{
+		$this->getStateProperties();
+
+		$multiBlock = null;
+		foreach ($this->traits as $trait) {
+			if ($trait->getId() === TraitId::MULTI_BLOCK) {
+				$multiBlock = $trait;
+			}
+		}
+		if ($multiBlock === null) {
+			return;
+		}
+
+		foreach ($this->traits as $trait) {
+			if ($trait === $multiBlock) {
+				continue;
+			}
+			if (
+				$trait->getId() !== TraitId::PLACEMENT_DIRECTION ||
+				$trait->getState()->getEnabledTraits() !== [TraitStateId::CARDINAL_DIRECTION]
+			) {
+				throw new \InvalidArgumentException("minecraft:multi_block can only be combined with minecraft:placement_direction enabling only cardinal_direction.");
+			}
+		}
+
+		$componentsByName = [];
+		foreach ($this->components as $component) {
+			$componentsByName[$component->getName()] = $component;
+		}
+		$movable = $componentsByName[BlockComponentIds::MOVABLE] ?? null;
+		if ($movable === null) {
+			throw new \InvalidArgumentException("minecraft:multi_block requires a base minecraft:movable component.");
+		}
+		$movementType = $movable->toNBT()->getString("movement_type", "");
+		if (!in_array($movementType, [MovementType::POPPED, MovementType::IMMOVABLE], true)) {
+			throw new \InvalidArgumentException("minecraft:multi_block requires minecraft:movable movement_type 'popped' or 'immovable'.");
+		}
+		foreach ($this->components as $component) {
+			if ($component->getName() === BlockComponentIds::BLOCK_ENTITY) {
+				throw new \InvalidArgumentException("minecraft:multi_block cannot be combined with minecraft:block_entity.");
+			}
+			if ($component->getName() === BlockComponentIds::RANDOM_OFFSET && !in_array($multiBlock->getMultiBlockDirection(), ["up", "down"], true)) {
+				throw new \InvalidArgumentException("minecraft:random_offset can only be used by vertical minecraft:multi_block blocks.");
+			}
+			if ($component->getName() === BlockComponentIds::GEOMETRY && $component->toNBT()->getTag("n_way_visual_rotation") !== null) {
+				throw new \InvalidArgumentException("minecraft:multi_block cannot use geometry n_way_visual_rotation.");
+			}
+		}
+		foreach ($this->permutations as $permutation) {
+			foreach ($permutation->getComponents() as $component) {
+				$name = $component->getName();
+				if (in_array($name, [
+					BlockComponentIds::MOVABLE,
+					BlockComponentIds::PLACEMENT_FILTER,
+					BlockComponentIds::REPLACEABLE,
+					BlockComponentIds::RANDOM_OFFSET,
+					BlockComponentIds::BLOCK_ENTITY,
+				], true)) {
+					throw new \InvalidArgumentException("Block component '{$name}' is not allowed in a minecraft:multi_block permutation.");
+				}
+				if ($name === BlockComponentIds::PRECIPITATION_INTERACTIONS && in_array($multiBlock->getMultiBlockDirection(), ["up", "down"], true)) {
+					throw new \InvalidArgumentException("Vertical minecraft:multi_block blocks cannot use minecraft:precipitation_interactions in permutations.");
+				}
+				if ($name === BlockComponentIds::GEOMETRY && $component->toNBT()->getTag("n_way_visual_rotation") !== null) {
+					throw new \InvalidArgumentException("minecraft:multi_block cannot use geometry n_way_visual_rotation.");
+				}
+			}
+		}
+	}
+
+	/**
+	 * Returns the union of explicitly declared states and states provided by traits.
+	 * Trait values are included in the server palette, but are serialized only through `traits`.
+	 *
+	 * @return BlockProperty[]
+	 */
+	protected function getStateProperties() : array
+	{
+		$properties = [];
+		foreach ($this->properties as $property) {
+			$properties[$property->getName()] = $property;
+		}
+		foreach ($this->traits as $trait) {
+			foreach ($trait->getProvidedProperties() as $providedProperty) {
+				$name = $providedProperty->getName();
+				$existingProperty = $properties[$name] ?? null;
+				if ($existingProperty !== null && $existingProperty->getValues() !== $providedProperty->getValues()) {
+					throw new \InvalidArgumentException("Block property '{$name}' does not match the values required by its trait.");
+				}
+				$properties[$name] = $providedProperty;
+			}
+		}
+		return array_values($properties);
 	}
 
 	public function getProperties() : array
@@ -534,6 +646,8 @@ class BlockBuilder
 	 */
 	public function toNBT() : CompoundTag
 	{
+		$this->validateTraits();
+
 		$components = CompoundTag::create();
 		foreach ($this->components as $k => $component) {
 			$components->setTag($component->getName(), $component->toNBT());
@@ -550,12 +664,9 @@ class BlockBuilder
 			$properties[] = $property->toNBT();
 		}
 
-		$traits = CompoundTag::create();
-		foreach ($this->traits as $trait) {
-			$traits->setTag($trait->getId(), $trait->toNBT());
-		}
+		$traits = new ListTag(array_map(fn (BlockTrait $trait) => $trait->toNBT(), $this->traits), NBT::TAG_Compound);
 
-		return CompoundTag::create()
+		$nbt = CompoundTag::create()
 			->setTag("components", $components)
 			->setTag("traits", $traits)
 			->setTag("permutations", new ListTag(array_map(fn (Permutation $permutation) => $permutation->toNBT(), $this->permutations), NBT::TAG_Compound))
@@ -575,6 +686,8 @@ class BlockBuilder
 				->setTag("material", new StringTag($this->material))
 			)
 			->setTag("molangVersion", new IntTag(13));
+		NbtTagValidator::assertFloat32($nbt);
+		return $nbt;
 	}
 
 	/**
@@ -610,8 +723,12 @@ class BlockBuilder
 		if ($this->mapper !== null) {
 			/** @var BlockMapper $mapper */
 			$mapper = new ($this->mapper)();
-			$mapper->apply($this, $block, $this->properties);
+			$mapper->apply($this, $block, $this->getStateProperties());
 		}
+		if ($this->traits !== [] && ($this->serializer === null || $this->deserializer === null)) {
+			throw new \InvalidArgumentException("Blocks with traits must provide both a serializer and deserializer that preserve their trait-backed states.");
+		}
+		$blockNbt = $this->toNBT();
 
 		$entries = [];
 		foreach ($this->getBlockStateDictionaryEntry() as $entry) {
@@ -620,7 +737,7 @@ class BlockBuilder
 		}
 
 		BlockPalette::getInstance()->insertStates($entries);
-		BlockMappings::getInstance()->registerMapping(new BlockMapping($this, new BlockPaletteEntry($stringId, new CacheableNbt($this->toNBT()))));
+		BlockMappings::getInstance()->registerMapping(new BlockMapping($this, new BlockPaletteEntry($stringId, new CacheableNbt($blockNbt))));
 		RuntimeBlockStateRegistry::getInstance()->register($block);
 
 		$serializer = $this->serializer ??= static fn () => new BlockStateWriter($stringId);
@@ -637,7 +754,7 @@ class BlockBuilder
 			json_encode(array_map(fn (BlockProperty $property) => [
 				"name" => $property->getName(),
 				"values" => $property->getValues()
-			], $this->properties), JSON_THROW_ON_ERROR),
+			], $this->getStateProperties()), JSON_THROW_ON_ERROR),
 			json_encode(array_map(fn (Permutation $permutation) => [
 				"condition" => $permutation->getCondition(),
 				"components" => array_map(fn (BlockComponent $component) => [
@@ -695,14 +812,28 @@ class BlockBuilder
 	public function loadComponents(block $block, bool $autoload, bool $async = false) : void
 	{
 		if ($autoload) {
-			$hasCollision = !empty($block->getCollisionBoxes());
+			$position = $block->getPosition();
+			$modelOffset = $block->getModelPositionOffset();
+			$collisionBoxes = array_map(static fn (AxisAlignedBB $box) => new BoxCollision(
+				new Vector3(
+					($box->minX - $position->getX() - ($modelOffset?->getX() ?? 0.0)) * 16 - 8,
+					($box->minY - $position->getY() - ($modelOffset?->getY() ?? 0.0)) * 16,
+					($box->minZ - $position->getZ() - ($modelOffset?->getZ() ?? 0.0)) * 16 - 8,
+				),
+				new Vector3(
+					($box->maxX - $box->minX) * 16,
+					($box->maxY - $box->minY) * 16,
+					($box->maxZ - $box->minZ) * 16,
+				),
+			), $block->getCollisionBoxes());
+			$hasCollision = $collisionBoxes !== [];
 			$this->addComponent(new BreathabilityBlockComponent($block->isTransparent() ? BreathabilityType::AIR : BreathabilityType::SOLID));
-			$this->addComponent(new CollisionBoxBlockComponent($hasCollision));
+			$this->addComponent(new CollisionBoxBlockComponent($hasCollision, $collisionBoxes));
 			$this->addComponent(new ChestObstructionBlockComponent($hasCollision ? ObstructionRule::SHAPE : ObstructionRule::NEVER));
 			$this->addComponent(new DestructibleByExplosionBlockComponent($block->getBreakInfo()->getBlastResistance()));
-			$this->addComponent(new DestructibleByMiningBlockComponent(/*$block->getBreakInfo()->getHardness() * 3.33334*/PHP_INT_MAX));
+			$this->addComponent(new DestructibleByMiningBlockComponent($block->getBreakInfo()->getBreakTime(VanillaItems::AIR())));
 			$this->addComponent(new DisplayNameBlockComponent($title = "tile." . $this->getStringId() . ".name"));
-			$this->addComponent(new FrictionBlockComponent(max(0, 1 - $block->getFrictionFactor())));
+			$this->addComponent(new FrictionBlockComponent($block->getFrictionFactor() / 10));
 			$this->addComponent(new LightEmissionBlockComponent($block->getLightLevel()));
 			$this->addComponent(new LightDampeningBlockComponent($block->getLightFilter()));
 			$this->addComponent(new EntityFallOnBlockComponent(3));
@@ -836,12 +967,13 @@ class BlockBuilder
 
 	protected function getBlockStateDictionaryEntry() : Generator
 	{
-		if (empty($this->properties)) {
+		$properties = $this->getStateProperties();
+		if (empty($properties)) {
 			return yield new BlockStateDictionaryEntry($this->getStringId(), [], 0);
 		}
 
-		$listBlockPropertyName = array_map(fn (BlockProperty $property) => $property->getName(), $this->properties);
-		$data_ = array_map(fn (BlockProperty $property) => $property->getValues(), $this->properties);
+		$listBlockPropertyName = array_map(fn (BlockProperty $property) => $property->getName(), $properties);
+		$data_ = array_map(fn (BlockProperty $property) => $property->getValues(), $properties);
 		foreach (CartesianProduct::get($data_) as $meta => $property) {
 			$states = [];
 			foreach ($property as $i => $data) {
