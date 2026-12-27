@@ -27,6 +27,8 @@ use Nexly\Blocks\Components\Types\PlacementCondition;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
 use function array_map;
+use function array_values;
+use function count;
 
 /**
  * @since 1.19.60
@@ -37,6 +39,10 @@ class PlacementFilterBlockComponent extends BlockComponent
 	public function __construct(
 		protected array $conditions,
 	) {
+		if (count($conditions) > 64) {
+			throw new \InvalidArgumentException("A placement filter can have up to 64 conditions.");
+		}
+		$this->conditions = array_values($conditions);
 		foreach ($conditions as $condition) {
 			if (!$condition instanceof PlacementCondition) {
 				throw new \InvalidArgumentException("Placement filters accept only PlacementCondition values.");

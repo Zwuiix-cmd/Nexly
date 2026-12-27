@@ -25,17 +25,18 @@ namespace Nexly\Blocks\Traits;
 use InvalidArgumentException;
 use Nexly\Blocks\Components\Types\Face;
 use Nexly\Blocks\Components\Types\NbtDescriptor;
-use Nexly\Blocks\Permutations\BlockProperty;
 use Nexly\Helpers\PropertyHelper;
+use pocketmine\nbt\NBT;
+use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
-use pocketmine\nbt\NBT;
 use function array_map;
-use function array_values;
+use function array_search;
 use function count;
 use function in_array;
+use function range;
 use function strtolower;
 
 class BlockTrait
@@ -78,6 +79,9 @@ class BlockTrait
 				throw new InvalidArgumentException("blocks_to_corner_with entries must be NbtDescriptor instances.");
 			}
 		}
+		if ($id !== TraitId::MULTI_BLOCK && ($multiBlockParts !== null || $multiBlockDirection !== null)) {
+			throw new InvalidArgumentException("Multi-block properties are only allowed on the MULTI_BLOCK trait.");
+		}
 		if ($id === TraitId::PLACEMENT_DIRECTION) {
 			if (!in_array($rotationOffset, [0.0, 90.0, 180.0, 270.0], true)) {
 				throw new InvalidArgumentException("y_rotation_offset must be exactly 0.0, 90.0, 180.0, or 270.0 degrees.");
@@ -98,8 +102,6 @@ class BlockTrait
 				throw new InvalidArgumentException('"minecraft:multi_block" trait requires exactly one enabled_state: multi_block_part.');
 			}
 			$this->multiBlockDirection = $direction;
-		} elseif ($multiBlockParts !== null || $multiBlockDirection !== null) {
-			throw new InvalidArgumentException("Multi-block properties are only allowed on the MULTI_BLOCK trait.");
 		}
 		if ($id !== TraitId::PLACEMENT_DIRECTION && $rotationOffset !== 0.0) {
 			throw new InvalidArgumentException("y_rotation_offset is only supported by minecraft:placement_direction.");
@@ -137,14 +139,14 @@ class BlockTrait
 		return $this->blocksToCornerWith;
 	}
 
-	/** @return BlockProperty[] */
-	public function getProvidedProperties() : array
+	/** @return array<string, list<bool|int|string>> */
+	public function getProvidedStateValues() : array
 	{
 		$properties = [];
 		foreach ($this->state->getEnabledTraits() as $enabledState) {
 			$definitions = match ($enabledState) {
 				TraitStateId::CARDINAL_DIRECTION => [["minecraft:cardinal_direction", PropertyHelper::MC_CARDINAL_DIRECTION]],
-				TraitStateId::FACING_DIRECTION => [["minecraft:facing_direction", PropertyHelper::get("facing")]],
+				TraitStateId::FACING_DIRECTION => [["minecraft:facing_direction", Face::ALL]],
 				TraitStateId::CORNER_AND_CARDINAL_DIRECTION => [
 					["minecraft:cardinal_direction", PropertyHelper::MC_CARDINAL_DIRECTION],
 					["minecraft:corner", PropertyHelper::MC_CORNER],
@@ -162,10 +164,10 @@ class BlockTrait
 				default => throw new InvalidArgumentException("No property mapping exists for trait state '{$enabledState}'."),
 			};
 			foreach ($definitions as [$name, $values]) {
-				$properties[$name] = new BlockProperty($name, $values);
+				$properties[$name] = $values;
 			}
 		}
-		return array_values($properties);
+		return $properties;
 	}
 
 	public static function fromNBT(string $id, CompoundTag $nbt) : self
@@ -173,21 +175,29 @@ class BlockTrait
 		$rotationOffset = 0.0;
 		$multiBlockDirection = null;
 		$multiBlockParts = null;
+		$enabledStatesTag = $nbt->getTag("enabled_states");
+		if ($enabledStatesTag === null) {
+			throw new InvalidArgumentException("Block traits require an enabled_states compound.");
+		}
 
 		if ($id === TraitId::PLACEMENT_DIRECTION) {
 			$rotationOffset = $nbt->getFloat("y_rotation_offset", 0.0);
 		} elseif ($id === TraitId::MULTI_BLOCK) {
 			$dirTag = $nbt->getTag("direction");
-			if ($dirTag !== null && !$dirTag instanceof StringTag) {
-				throw new InvalidArgumentException("minecraft:multi_block.direction must be a string.");
+			if ($dirTag instanceof StringTag) {
+				$multiBlockDirection = $dirTag->getValue();
+			} elseif ($dirTag instanceof ByteTag) {
+				$multiBlockDirection = Face::ALL[$dirTag->getValue()] ?? throw new InvalidArgumentException("Invalid byte direction for minecraft:multi_block.");
+			} elseif ($dirTag !== null) {
+				throw new InvalidArgumentException("minecraft:multi_block.direction must be a byte direction.");
 			}
-			$multiBlockDirection = $dirTag?->getValue();
 
-			$partsTag = $nbt->getTag("parts");
-			if ($partsTag !== null && !$partsTag instanceof IntTag) {
-				throw new InvalidArgumentException("minecraft:multi_block.parts must be an integer.");
+			$partsTag = $nbt->getTag("part_count") ?? $nbt->getTag("parts");
+			if ($partsTag instanceof ByteTag || $partsTag instanceof IntTag) {
+				$multiBlockParts = $partsTag->getValue();
+			} elseif ($partsTag !== null) {
+				throw new InvalidArgumentException("minecraft:multi_block part count must be an integer.");
 			}
-			$multiBlockParts = $partsTag?->getValue();
 		}
 		$blocksToCornerWith = [];
 		if ($id === TraitId::PLACEMENT_DIRECTION) {
@@ -205,11 +215,9 @@ class BlockTrait
 			}
 		}
 
-		$enabledStatesTag = $nbt->getTag("enabled_states");
-		if ($enabledStatesTag === null) {
-			throw new InvalidArgumentException("Block traits require an enabled_states compound.");
-		}
-		$state = TraitState::fromNBT($enabledStatesTag);
+		$state = $id === TraitId::MULTI_BLOCK && $enabledStatesTag instanceof CompoundTag && $enabledStatesTag->getTag("multi_block") !== null
+			? new TraitState(TraitStateId::MULTI_BLOCK_PART)
+			: TraitState::fromNBT($enabledStatesTag);
 
 		return new self(
 			id: $id,
@@ -233,10 +241,15 @@ class BlockTrait
 				$nbt->setTag("blocks_to_corner_with", new ListTag(array_map(fn (NbtDescriptor $descriptor) => $descriptor->toNBT(), $this->blocksToCornerWith), NBT::TAG_Compound));
 			}
 		} elseif ($this->id === TraitId::MULTI_BLOCK) {
-			$nbt->setString("direction", $this->multiBlockDirection ?? Face::UP);
-			if ($this->multiBlockParts !== null) {
-				$nbt->setInt("parts", $this->multiBlockParts);
+			$enabledStates = CompoundTag::create()->setByte("multi_block", 1);
+			$direction = array_search($this->multiBlockDirection ?? Face::UP, Face::ALL, true);
+			if ($direction === false) {
+				throw new InvalidArgumentException("Invalid direction for minecraft:multi_block.");
 			}
+			$nbt
+				->setTag("enabled_states", $enabledStates)
+				->setByte("direction", $direction)
+				->setByte("part_count", $this->multiBlockParts ?? 2);
 		}
 		return $nbt;
 	}

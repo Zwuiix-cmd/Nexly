@@ -47,9 +47,16 @@ class HeadBlock extends Flowable
 		BlockIdentifier $idInfo,
 		string          $name,
 		protected string  $texture,
-		BlockTypeInfo   $typeInfo
+		BlockTypeInfo   $typeInfo,
+		protected bool $skinTexture = false
 	) {
 		parent::__construct($idInfo, $name, $typeInfo);
+	}
+
+	/** Use the head UV layout of a 64 by 64 Bedrock skin instead of a single tile. */
+	public function usesSkinTexture() : bool
+	{
+		return $this->skinTexture;
 	}
 
 	public function getTexture() : string

@@ -29,7 +29,9 @@ use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
+use function array_keys;
 use function array_map;
+use function in_array;
 
 /**
  * @since 1.21.130
@@ -44,11 +46,20 @@ class ConnectionRuleComponent extends BlockComponent
 		protected string $from = ConnectionType::ALL,
 		protected array $enabledDirections = [HorizontalFace::SOUTH, HorizontalFace::NORTH, HorizontalFace::EAST, HorizontalFace::WEST],
 	) {
+		if (!in_array($from, [ConnectionType::ALL, ConnectionType::ONLY_FENCES, ConnectionType::NONE], true)) {
+			throw new \InvalidArgumentException("Invalid accepts_connections_from value.");
+		}
+		$directions = [];
+		foreach ($enabledDirections as $direction) {
+			if (!in_array($direction, [HorizontalFace::NORTH, HorizontalFace::SOUTH, HorizontalFace::EAST, HorizontalFace::WEST], true)
+				|| isset($directions[$direction])) {
+				throw new \InvalidArgumentException("Connection directions must be unique horizontal faces.");
+			}
+			$directions[$direction] = true;
+		}
+		$this->enabledDirections = array_keys($directions);
 	}
 
-	/**
-	 * Determines whether the block is breathable by defining if the block is treated as a `solid` or as `air`. The default is `solid` if this component is omitted
-	 */
 	public function getName() : string
 	{
 		return BlockComponentIds::CONNECTION_RULE;
