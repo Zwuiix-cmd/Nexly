@@ -26,6 +26,8 @@ enum PropertyComponentIds : string
 {
 	case ALLOW_OFF_HAND = "allow_off_hand";
 	case CAN_DESTROY_IN_CREATIVE = "can_destroy_in_creative";
+	case CREATIVE_CATEGORY = "creative_category";
+	case CREATIVE_GROUP = "creative_group";
 	case DAMAGE = "damage";
 	case ENCHANTABLE_VALUE = "enchantable_value";
 	case ENCHANTABLE_SLOT = "enchantable_slot";

@@ -34,6 +34,8 @@ class IconProperty extends PropertyItemComponent
 {
 	public function __construct(
 		protected string $icon,
+		protected ?string $dyed = null,
+		protected ?string $trim = null,
 	) {
 	}
 
@@ -47,14 +49,15 @@ class IconProperty extends PropertyItemComponent
 
 	public function toNBT() : CompoundTag
 	{
+		$textures = CompoundTag::create()->setTag("default", new StringTag($this->icon));
+		if ($this->dyed !== null) {
+			$textures->setTag("dyed", new StringTag($this->dyed));
+		}
+		if ($this->trim !== null) {
+			$textures->setTag("icon_trim", new StringTag($this->trim));
+		}
 		return CompoundTag::create()
 			->setTag("texture", new StringTag($this->icon))
-			->setTag(
-				"textures",
-				CompoundTag::create()
-				->setTag("default", new StringTag($this->icon))
-				->setTag("dyed", new StringTag($this->icon . ".dyed"))
-				->setTag("icon_trim", new StringTag($this->icon . ".trim"))
-			);
+			->setTag("textures", $textures);
 	}
 }

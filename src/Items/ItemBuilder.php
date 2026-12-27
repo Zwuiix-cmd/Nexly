@@ -31,7 +31,6 @@ use Nexly\Recipes\Types\Recipe;
 use pocketmine\data\bedrock\item\ItemSerializer;
 use pocketmine\data\bedrock\item\SavedItemData;
 use pocketmine\data\bedrock\item\upgrade\LegacyItemIdToStringIdMap;
-use pocketmine\data\bedrock\LegacyToStringIdMap;
 use pocketmine\item\Item;
 use pocketmine\item\ItemTypeIds;
 use pocketmine\item\StringToItemParser;
@@ -260,17 +259,18 @@ abstract class ItemBuilder
 			new CacheableNbt($itemNbt)
 		));
 
+		$parser = StringToItemParser::getInstance();
 		$identifier = $this->getStringId();
-		if (str_contains($identifier, ":")) {
-			[, $path] = explode(":", $identifier, 2);
-			$identifier = $path;
+		$parser->override($identifier, static fn () => clone $item);
+		$name = $this->getName();
+		if ($name !== $identifier && $parser->parse($name) === null) {
+			$parser->registerAlias($identifier, $name);
 		}
 
-		StringToItemParser::getInstance()->override($identifier, fn () => clone $item);
-
-		$clazz = LegacyItemIdToStringIdMap::getInstance();
-		$ref = new \ReflectionProperty(LegacyToStringIdMap::class, "legacyToString");
-		$ref->setValue($clazz, $ref->getValue($clazz) + [$this->getNumericId() => $this->getNumericId()]);
+		$legacy = LegacyItemIdToStringIdMap::getInstance();
+		if ($legacy->legacyToString($this->getNumericId()) === null) {
+			$legacy->add($identifier, $this->getNumericId());
+		}
 
 		$creativeInfo = $this->getCreativeInfo() ?? NexlyCreative::detectCreativeInfoFrom($item);
 		$reflection = new \ReflectionClass($item);
