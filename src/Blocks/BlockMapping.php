@@ -22,14 +22,21 @@
 
 namespace Nexly\Blocks;
 
+use Nexly\Blocks\Permutations\StateCondition;
 use pocketmine\block\Block;
+use pocketmine\nbt\tag\Tag;
 use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
+use function array_reverse;
 
 class BlockMapping
 {
+	/** @var array<string, list<array{string, Tag}>> */
+	private array $overrides = [];
+
 	public function __construct(
 		protected BlockBuilder $builder,
 		protected BlockPaletteEntry $entry,
+		protected ?string $stringId = null,
 	) {
 	}
 
@@ -40,13 +47,39 @@ class BlockMapping
 
 	public function getStringId() : string
 	{
-		return $this->builder->getStringId();
+		return $this->stringId ?? $this->builder->getStringId();
 	}
 
 	public function getBlock() : Block
 	{
-		$builder = $this->getBuilder();
-		return ($builder->getBlock())($builder->getNumericId());
+		return $this->builder->paletteBlock($this->getStringId());
+	}
+
+	/**
+	 * Use the final palette entry, including component overrides of flattened IDs.
+	 * @param array<string, Tag> $states
+	 * @internal Returned tags belong to the palette and must not be modified.
+	 */
+	public function resolveComponent(string $name, array $states) : ?Tag
+	{
+		$root = $this->entry->getStates()->getRoot();
+		if (!isset($this->overrides[$name])) {
+			$candidates = [];
+			foreach ($root->getListTag("permutations") ?? [] as $permutation) {
+				$value = $permutation->getCompoundTag("components")?->getTag($name);
+				if ($value !== null) {
+					$candidates[] = [$permutation->getString("condition"), $value];
+				}
+			}
+			// Only the last matching definition of this component is effective.
+			$this->overrides[$name] = array_reverse($candidates);
+		}
+		foreach ($this->overrides[$name] as [$condition, $value]) {
+			if (StateCondition::matches($condition, $states)) {
+				return $value;
+			}
+		}
+		return $root->getCompoundTag("components")?->getTag($name);
 	}
 
 	public function getEntry() : BlockPaletteEntry

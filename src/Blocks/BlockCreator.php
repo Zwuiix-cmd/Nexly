@@ -30,78 +30,163 @@ use Nexly\Blocks\Components\FlowerPottableBlockComponent;
 use Nexly\Blocks\Components\GeometryBlockComponent;
 use Nexly\Blocks\Components\ItemVisualBlockComponent;
 use Nexly\Blocks\Components\LeashableBlockComponent;
+use Nexly\Blocks\Components\LightEmissionBlockComponent;
+use Nexly\Blocks\Components\MapColorBlockComponent;
+use Nexly\Blocks\Components\MaterialInstancesBlockComponent;
 use Nexly\Blocks\Components\MaterialInstancesBlockComponent as MaterialComponent;
 use Nexly\Blocks\Components\OnInteractBlockComponent;
+use Nexly\Blocks\Components\PlacementFilterBlockComponent;
 use Nexly\Blocks\Components\RandomOffsetBlockComponent;
 use Nexly\Blocks\Components\SelectionBoxBlockComponent;
+use Nexly\Blocks\Components\TransformationBlockComponent;
 use Nexly\Blocks\Components\Types\BoxCollision;
 use Nexly\Blocks\Components\Types\CullingType;
+use Nexly\Blocks\Components\Types\Face;
 use Nexly\Blocks\Components\Types\Geometry;
 use Nexly\Blocks\Components\Types\Material;
+use Nexly\Blocks\Components\Types\MaterialType;
 use Nexly\Blocks\Components\Types\NexlyGeometry;
+use Nexly\Blocks\Components\Types\PlacementCondition;
+use Nexly\Blocks\Components\Types\PlacementFace;
 use Nexly\Blocks\Components\Types\RangeOffset;
 use Nexly\Blocks\Components\Types\RenderMethod;
 use Nexly\Blocks\Components\Types\Target;
+use Nexly\Blocks\Components\Types\TintMethod;
 use Nexly\Blocks\Mappers\AgeableBlockMapper;
+use Nexly\Blocks\Mappers\AnvilBlockMapper;
+use Nexly\Blocks\Mappers\BellBlockMapper;
+use Nexly\Blocks\Mappers\BrewingStandBlockMapper;
+use Nexly\Blocks\Mappers\ButtonBlockMapper;
+use Nexly\Blocks\Mappers\CampfireBlockMapper;
+use Nexly\Blocks\Mappers\CandleBlockMapper;
 use Nexly\Blocks\Mappers\DoorBlockMapper;
+use Nexly\Blocks\Mappers\EndRodBlockMapper;
 use Nexly\Blocks\Mappers\FarmlandBlockMapper;
 use Nexly\Blocks\Mappers\FenceBlockMapper;
 use Nexly\Blocks\Mappers\FenceGateBlockMapper;
 use Nexly\Blocks\Mappers\GlassPaneBlockMapper;
 use Nexly\Blocks\Mappers\HeadBlockMapper;
 use Nexly\Blocks\Mappers\LadderBlockMapper;
+use Nexly\Blocks\Mappers\LanternBlockMapper;
 use Nexly\Blocks\Mappers\LeverBlockMapper;
+use Nexly\Blocks\Mappers\PressurePlateBlockMapper;
+use Nexly\Blocks\Mappers\RailBlockMapper;
+use Nexly\Blocks\Mappers\SimpleSignBlockMapper;
 use Nexly\Blocks\Mappers\SlabBlockMapper;
 use Nexly\Blocks\Mappers\StairBlockMapper;
+use Nexly\Blocks\Mappers\TorchBlockMapper;
 use Nexly\Blocks\Mappers\TrapdoorBlockMapper;
 use Nexly\Blocks\Mappers\WallBlockMapper;
 use Nexly\Blocks\Mappers\WoodBlockMapper;
-use Nexly\Blocks\Permutations\BlockProperty as Property;
+use Nexly\Blocks\Permutations\Permutation;
+use Nexly\Blocks\Redstone\NexlyStonePressurePlate;
+use Nexly\Blocks\Redstone\NexlyWoodenPressurePlate;
+use Nexly\Blocks\Redstone\PressurePlateSettings;
+use Nexly\Blocks\Traits\BlockTrait;
+use Nexly\Blocks\Traits\OpeningPowerProperty;
+use Nexly\Blocks\Traits\PlacementProperty;
+use Nexly\Blocks\Traits\TraitId;
+use Nexly\Blocks\Traits\TraitState;
+use Nexly\Blocks\Traits\TraitStateId;
+use Nexly\Blocks\Traits\TwoBlockPartProperty;
 use Nexly\Blocks\Vanilla\HeadBlock;
+use Nexly\Blocks\Vanilla\IronDoor;
+use Nexly\Blocks\Vanilla\IronTrapdoor;
+use Nexly\Blocks\Vanilla\ManualOpening;
 use Nexly\Blocks\Vanilla\NexlyFence;
 use Nexly\Blocks\Vanilla\NexlyGlassPane;
-use Nexly\Helpers\DeserializerHelper;
 use Nexly\Helpers\MolangHelper;
-use Nexly\Helpers\PropertyHelper;
-use Nexly\Helpers\SerializerHelper;
 use Nexly\Helpers\StringsHelper;
+use pocketmine\block\ActivatorRail;
+use pocketmine\block\Anvil;
+use pocketmine\block\Azalea;
+use pocketmine\block\Bell;
 use pocketmine\block\Block;
+use pocketmine\block\BlockTypeIds;
+use pocketmine\block\BlockTypeTags;
+use pocketmine\block\BrewingStand;
+use pocketmine\block\Button;
 use pocketmine\block\Cactus;
+use pocketmine\block\Campfire;
+use pocketmine\block\Candle;
 use pocketmine\block\Crops;
+use pocketmine\block\DetectorRail;
 use pocketmine\block\Door;
+use pocketmine\block\DoublePlant;
+use pocketmine\block\DyedCandle;
+use pocketmine\block\EndRod;
 use pocketmine\block\Farmland;
 use pocketmine\block\Fence;
 use pocketmine\block\FenceGate;
-use pocketmine\block\Flower;
+use pocketmine\block\FloorSign;
+use pocketmine\block\FlowerPot;
 use pocketmine\block\Furnace;
 use pocketmine\block\Glass;
 use pocketmine\block\GlassPane;
 use pocketmine\block\GrassPath;
 use pocketmine\block\Hopper;
 use pocketmine\block\Ladder;
+use pocketmine\block\Lantern;
 use pocketmine\block\Leaves;
 use pocketmine\block\Lever;
 use pocketmine\block\NetherWartPlant;
+use pocketmine\block\PoweredRail;
+use pocketmine\block\PressurePlate;
+use pocketmine\block\Rail;
+use pocketmine\block\RedstoneTorch;
 use pocketmine\block\Sapling;
+use pocketmine\block\SimplePressurePlate;
 use pocketmine\block\Slab;
 use pocketmine\block\Slime;
+use pocketmine\block\SoulCampfire;
 use pocketmine\block\Stair;
+use pocketmine\block\StoneButton;
+use pocketmine\block\StonePressurePlate;
+use pocketmine\block\Torch;
 use pocketmine\block\Trapdoor;
 use pocketmine\block\utils\Ageable;
+use pocketmine\block\utils\BellAttachmentType;
+use pocketmine\block\utils\BrewingStandSlot;
 use pocketmine\block\utils\Colored;
+use pocketmine\block\utils\CopperMaterial;
+use pocketmine\block\utils\CopperOxidation;
+use pocketmine\block\utils\DyeColor;
+use pocketmine\block\utils\LeverFacing;
+use pocketmine\block\utils\WoodMaterial;
+use pocketmine\block\utils\WoodType;
+use pocketmine\block\VanillaBlocks;
 use pocketmine\block\Wall;
+use pocketmine\block\WallSign;
+use pocketmine\block\WeightedPressurePlate;
+use pocketmine\block\Wheat;
 use pocketmine\block\Wood;
+use pocketmine\block\WoodenButton;
+use pocketmine\block\WoodenPressurePlate;
+use pocketmine\block\WoodenTrapdoor;
 use pocketmine\data\bedrock\block\BlockStateNames as StateNames;
 use pocketmine\data\bedrock\block\BlockStateStringValues as StateValues;
-use pocketmine\data\bedrock\block\convert\BlockStateDeserializerHelper as PMDeserializerHelper;
-use pocketmine\data\bedrock\block\convert\BlockStateReader as Reader;
-use pocketmine\data\bedrock\block\convert\BlockStateSerializerHelper as PMSerializerHelper;
-use pocketmine\data\bedrock\block\convert\BlockStateWriter as Writer;
+use pocketmine\data\bedrock\block\convert\FlattenedIdModel;
+use pocketmine\data\bedrock\block\convert\property\BoolFromStringProperty;
+use pocketmine\data\bedrock\block\convert\property\BoolProperty;
+use pocketmine\data\bedrock\block\convert\property\CommonProperties;
+use pocketmine\data\bedrock\block\convert\property\EnumFromRawStateMap;
+use pocketmine\data\bedrock\block\convert\property\IntFromRawStateMap;
+use pocketmine\data\bedrock\block\convert\property\IntProperty;
+use pocketmine\data\bedrock\block\convert\property\Property as StateDescriptor;
+use pocketmine\data\bedrock\block\convert\property\ValueFromIntProperty;
+use pocketmine\data\bedrock\block\convert\property\ValueFromStringProperty;
+use pocketmine\data\bedrock\block\convert\property\ValueMappings;
 use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 use RuntimeException;
+use function array_map;
+use function explode;
 use function range;
+use function str_ends_with;
+use function str_starts_with;
+use function strtolower;
+use function substr;
 
 class BlockCreator
 {
@@ -112,17 +197,22 @@ class BlockCreator
 	 */
 	public static function makeAgeable(Builder $builder, Ageable $block) : void
 	{
-		$stringId = $builder->getStringId();
 		$geometry = (match(true) {
 			$block instanceof NetherWartPlant => NexlyGeometry::NETHER_WART,
 			default => NexlyGeometry::CROP
 		});
 
-		$builder->mapSerializer(static fn (Ageable $block) : Writer => SerializerHelper::encodeAgeable($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Block => DeserializerHelper::decodeAgeable(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::AGE, range(0, $block::MAX_AGE)));
+		$builder->addProperty(new IntProperty(
+			StateNames::AGE,
+			0,
+			$block::MAX_AGE,
+			static fn (Ageable $state) : int => $state->getAge(),
+			static fn (Ageable $state, int $value) => $state->setAge($value)
+		));
 		$builder->addComponent(new GeometryBlockComponent($geometry));
+		if ($block instanceof Wheat) {
+			$builder->setItemIcon("nexly_item_seeds_wheat");
+		}
 		$builder->setMapper(AgeableBlockMapper::class);
 	}
 
@@ -132,11 +222,13 @@ class BlockCreator
 	public static function makeWood(Builder $builder, Wood $block) : void
 	{
 		[$unstrippedId, $strippedId] = StringsHelper::wood($builder->getStringId());
-
-		$builder->mapSerializer(static fn (Wood $block) : Writer => PMSerializerHelper::encodeLog($block, $unstrippedId, $strippedId));
-		$builder->mapDeserializer(static fn (Reader $in) : Wood => PMDeserializerHelper::decodeLog(clone $block, $block->isStripped(), $in));
-
-		$builder->addProperty(new Property(StateNames::PILLAR_AXIS, [StateValues::PILLAR_AXIS_X, StateValues::PILLAR_AXIS_Y, StateValues::PILLAR_AXIS_Z]));
+		$variantId = $builder->getStringId() === $strippedId ? $unstrippedId : $strippedId;
+		$builder->mapFlattenedId(FlattenedIdModel::create($block)
+			->idComponents([new BoolFromStringProperty("id", $unstrippedId, $strippedId, static fn (Wood $state) : bool => $state->isStripped(), static fn (Wood $state, bool $stripped) => $state->setStripped($stripped))]));
+		$material = WoodBlockMapper::materials(explode(":", $variantId, 2)[1]);
+		$builder->addPaletteEntry($variantId, asItem: true, componentOverrides: [$material], permutationComponentOverrides: [$material]);
+		$builder->addComponent(WoodBlockMapper::materials($builder->getName()));
+		$builder->addProperty(CommonProperties::getInstance()->pillarAxis);
 		$builder->addComponent(new GeometryBlockComponent());
 		$builder->setMapper(WoodBlockMapper::class);
 	}
@@ -146,17 +238,21 @@ class BlockCreator
 	 */
 	public static function makeLeaves(Builder $builder, Leaves $block) : void
 	{
-		$stringId = $builder->getStringId();
-
-		$builder->mapSerializer(static fn (Leaves $block) : Writer => PMSerializerHelper::encodeLeaves($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Leaves => PMDeserializerHelper::decodeLeaves(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::PERSISTENT_BIT, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::UPDATE_BIT, PropertyHelper::BOOL));
+		$builder->addProperty(new BoolProperty(
+			StateNames::PERSISTENT_BIT,
+			static fn (Leaves $state) : bool => $state->isNoDecay(),
+			static fn (Leaves $state, bool $value) => $state->setNoDecay($value)
+		));
+		$builder->addProperty(new BoolProperty(
+			StateNames::UPDATE_BIT,
+			static fn (Leaves $state) : bool => $state->isCheckDecay(),
+			static fn (Leaves $state, bool $value) => $state->setCheckDecay($value)
+		));
 
 		$builder->addComponent(new MaterialComponent([new Material(
 			texture: $builder->getName(),
 			renderMethod: RenderMethod::ALPHA_TEST,
+			tintMethod: TintMethod::from($block) ?? TintMethod::NONE,
 			ambientOcclusion: 0.80,
 			isotropic: true,
 		)]));
@@ -196,14 +292,14 @@ class BlockCreator
 	 */
 	public static function makeSapling(Builder $builder, Sapling $block) : void
 	{
-		$stringId = $builder->getStringId();
 		$materials = [new Material($builder->getName(), renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED, ambientOcclusion: 0.0, faceDimming: false)];
 
-		$builder->mapSerializer(static fn (Sapling $block) : Writer => PMSerializerHelper::encodeSapling($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Sapling => PMDeserializerHelper::decodeSapling(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::AGE_BIT, PropertyHelper::BOOL));
-		$builder->addComponent(new SelectionBoxBlockComponent(true, [BoxCollision::FLOWER()]));
+		$builder->addProperty(new BoolProperty(
+			StateNames::AGE_BIT,
+			static fn (Sapling $state) : bool => $state->isReady(),
+			static fn (Sapling $state, bool $value) => $state->setReady($value)
+		));
+		$builder->setItemIcon($builder->getName());
 		$builder->addComponent(new GeometryBlockComponent(Geometry::CROSS));
 		$builder->addComponent(new MaterialComponent($materials));
 		$builder->addComponent(new FlowerPottableBlockComponent());
@@ -215,18 +311,15 @@ class BlockCreator
 	 */
 	public static function makeStair(Builder $builder, Stair $block) : void
 	{
-		$stringId = $builder->getStringId();
 		/** @var MaterialComponent $material */
 		$material = $builder->getComponent(BlockComponentIds::MATERIAL_INSTANCES);
 
-		$builder->mapSerializer(static fn (Stair $block) : Writer => SerializerHelper::encodeStair($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Stair => DeserializerHelper::decodeStair(clone $block, $in));
+		$builder->addTrait(new BlockTrait(TraitId::PLACEMENT_DIRECTION, new TraitState(TraitStateId::CORNER_AND_CARDINAL_DIRECTION)));
+		$builder->addProperty(new PlacementProperty(StateNames::MC_CARDINAL_DIRECTION));
+		self::addVerticalHalf($builder);
+		self::addStateProperties($builder, CommonProperties::getInstance()->stairProperties, [StateNames::MC_CORNER]);
 
-		$builder->addProperty(new Property(StateNames::DIRECTION, PropertyHelper::get("horizontalFacing5Minus")));
-		$builder->addProperty(new Property(StateNames::MC_CORNER, PropertyHelper::MC_CORNER));
-		$builder->addProperty(new Property(StateNames::UPSIDE_DOWN_BIT, PropertyHelper::BOOL));
-
-		$ud = MolangHelper::state(StateNames::UPSIDE_DOWN_BIT);
+		$ud = MolangHelper::stateEquals(StateNames::MC_VERTICAL_HALF, "top");
 
 		$notOuterRight = MolangHelper::stateNotEquals(StateNames::MC_CORNER, StateValues::MC_CORNER_OUTER_RIGHT);
 		$notOuterLeft = MolangHelper::stateNotEquals(StateNames::MC_CORNER, StateValues::MC_CORNER_OUTER_LEFT);
@@ -251,14 +344,11 @@ class BlockCreator
 	 */
 	public static function makeSlab(Builder $builder, Slab $block) : void
 	{
-		$stringId = $builder->getStringId();
 		/** @var MaterialComponent $material */
 		$material = $builder->getComponent(BlockComponentIds::MATERIAL_INSTANCES);
 
-		$builder->mapSerializer(static fn (Slab $block) : Writer => SerializerHelper::encodeSlab($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Slab => DeserializerHelper::decodeSlab(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::MC_VERTICAL_HALF, PropertyHelper::MC_VERTICAL_HALF));
+		self::addVerticalHalf($builder);
+		$builder->addProperty(new PlacementProperty(PlacementProperty::DOUBLE));
 
 		$builder->addComponent(new GeometryBlockComponent(NexlyGeometry::SLAB));
 		$builder->addComponent(new ItemVisualBlockComponent(new GeometryBlockComponent(NexlyGeometry::SLAB . "_carried"), $material));
@@ -271,23 +361,37 @@ class BlockCreator
 	 */
 	public static function makeDoor(Builder $builder, Door $block) : void
 	{
-		$stringId = $builder->getStringId();
+		$builder->addTrait(new BlockTrait(
+			TraitId::PLACEMENT_DIRECTION,
+			new TraitState(TraitStateId::CARDINAL_DIRECTION),
+			rotationOffset: 270.0 // Counter-clockwise from north to east in the door state.
+		));
+		self::addTwoBlockTrait($builder);
+		foreach (CommonProperties::getInstance()->doorProperties as $property) {
+			if ($property->getName() !== StateNames::UPPER_BLOCK_BIT) {
+				$builder->addProperty($property);
+			}
+		}
 
-		$builder->mapSerializer(static fn (Door $block) => PMSerializerHelper::encodeDoor($block, Writer::create($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) => PMDeserializerHelper::decodeDoor(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::MC_CARDINAL_DIRECTION, PropertyHelper::MC_CARDINAL_DIRECTION));
-		$builder->addProperty(new Property(StateNames::UPPER_BLOCK_BIT, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::DOOR_HINGE_BIT, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::OPEN_BIT, PropertyHelper::BOOL));
-
-		$builder->addComponent(new OnInteractBlockComponent());
-		$builder->addComponent(
-			(new GeometryBlockComponent(NexlyGeometry::DOOR))
-			->add("open", MolangHelper::stateEquals(StateNames::OPEN_BIT, true))
-			->add("close", MolangHelper::stateEquals(StateNames::OPEN_BIT, false))
-		);
-
+		$builder->setMaterial($block instanceof WoodMaterial ? MaterialType::Wood : MaterialType::Metal);
+		if ($block instanceof ManualOpening) {
+			$builder->addProperty(new OpeningPowerProperty());
+		}
+		if ($block instanceof IronDoor) {
+			$builder->removeComponent(BlockComponentIds::ON_INTERACT);
+		} else {
+			$builder->addComponent(new OnInteractBlockComponent());
+		}
+		$builder->addComponent(DoorBlockMapper::materials(DoorBlockMapper::icon($block)));
+		$builder->addComponent(DoorBlockMapper::geometry(false));
+		$builder->setItemIcon("nexly_item_" . DoorBlockMapper::icon($block));
+		if ($block instanceof CopperMaterial) {
+			foreach (self::copperVariants($builder, $block) as $id => $prefix) {
+				$icon = $prefix . "copper_door";
+				$builder->addPaletteEntry($id, asItem: true, componentOverrides: [DoorBlockMapper::materials($icon)]);
+				$builder->setItemIcon("nexly_item_" . $icon, $id);
+			}
+		}
 		$builder->setMapper(DoorBlockMapper::class);
 	}
 
@@ -300,18 +404,16 @@ class BlockCreator
 			throw new RuntimeException("Fence blocks must extend " . NexlyFence::class . " to be registered.");
 		}
 
-		$stringId = $builder->getStringId();
-
 		/** @var MaterialComponent $material */
 		$material = $builder->getComponent(BlockComponentIds::MATERIAL_INSTANCES);
 
-		$builder->mapSerializer(static fn (Fence $block) : Writer => SerializerHelper::encodeFence($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Fence => DeserializerHelper::decodeFence(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::MC_CONNECTION_NORTH, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::MC_CONNECTION_SOUTH, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::MC_CONNECTION_WEST, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::MC_CONNECTION_EAST, PropertyHelper::BOOL));
+		$builder->addTrait(new BlockTrait(TraitId::CONNECTION, new TraitState(TraitStateId::CARDINAL_CONNECTIONS)));
+		self::addStateProperties($builder, CommonProperties::getInstance()->horizontalConnectionProperties, [
+			StateNames::MC_CONNECTION_NORTH,
+			StateNames::MC_CONNECTION_SOUTH,
+			StateNames::MC_CONNECTION_WEST,
+			StateNames::MC_CONNECTION_EAST
+		]);
 
 		$builder->addComponent(new ItemVisualBlockComponent(new GeometryBlockComponent(NexlyGeometry::FENCE . "_carried"), $material));
 		$builder->addComponent(
@@ -331,16 +433,14 @@ class BlockCreator
 	 */
 	public static function makeFenceGate(Builder $builder, FenceGate $block) : void
 	{
-		$stringId = $builder->getStringId();
 		/** @var MaterialComponent $material */
 		$material = $builder->getComponent(BlockComponentIds::MATERIAL_INSTANCES);
 
-		$builder->mapSerializer(static fn (FenceGate $block) : Writer => PMSerializerHelper::encodeFenceGate($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : FenceGate => PMDeserializerHelper::decodeFenceGate(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::MC_CARDINAL_DIRECTION, PropertyHelper::MC_CARDINAL_DIRECTION));
-		$builder->addProperty(new Property(StateNames::IN_WALL_BIT, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::OPEN_BIT, PropertyHelper::BOOL));
+		self::addStateProperties($builder, CommonProperties::getInstance()->fenceGateProperties, [
+			StateNames::MC_CARDINAL_DIRECTION,
+			StateNames::IN_WALL_BIT,
+			StateNames::OPEN_BIT
+		]);
 
 		$builder->addComponent(new OnInteractBlockComponent());
 		$builder->addComponent(new ItemVisualBlockComponent(new GeometryBlockComponent(NexlyGeometry::FENCE_GATE . "_carried"), $material));
@@ -358,18 +458,16 @@ class BlockCreator
 	 */
 	public static function makeWall(Builder $builder, Wall $block) : void
 	{
-		$stringId = $builder->getStringId();
 		/** @var MaterialComponent $material */
 		$material = $builder->getComponent(BlockComponentIds::MATERIAL_INSTANCES);
 
-		$builder->mapSerializer(static fn (Wall $block) : Writer => PMSerializerHelper::encodeWall($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Wall => PMDeserializerHelper::decodeWall(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::WALL_POST_BIT, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::WALL_CONNECTION_TYPE_NORTH, PropertyHelper::WALL_CONNECTION_TYPE));
-		$builder->addProperty(new Property(StateNames::WALL_CONNECTION_TYPE_SOUTH, PropertyHelper::WALL_CONNECTION_TYPE));
-		$builder->addProperty(new Property(StateNames::WALL_CONNECTION_TYPE_WEST, PropertyHelper::WALL_CONNECTION_TYPE));
-		$builder->addProperty(new Property(StateNames::WALL_CONNECTION_TYPE_EAST, PropertyHelper::WALL_CONNECTION_TYPE));
+		self::addStateProperties($builder, CommonProperties::getInstance()->wallProperties, [
+			StateNames::WALL_POST_BIT,
+			StateNames::WALL_CONNECTION_TYPE_NORTH,
+			StateNames::WALL_CONNECTION_TYPE_SOUTH,
+			StateNames::WALL_CONNECTION_TYPE_WEST,
+			StateNames::WALL_CONNECTION_TYPE_EAST
+		]);
 
 		$none = StateValues::WALL_CONNECTION_TYPE_NORTH_NONE;
 
@@ -379,19 +477,27 @@ class BlockCreator
 		$isE = MolangHelper::stateEquals(StateNames::WALL_CONNECTION_TYPE_EAST, $none);
 
 		$builder->addComponent(new ItemVisualBlockComponent(new GeometryBlockComponent(NexlyGeometry::WALL . "_render"), $material));
-		$builder->addComponent(
-			(new GeometryBlockComponent(NexlyGeometry::WALL))
-				->add("n", $notN = MolangHelper::stateNotEquals(StateNames::WALL_CONNECTION_TYPE_NORTH, $none))
-				->add("s", $notS = MolangHelper::stateNotEquals(StateNames::WALL_CONNECTION_TYPE_SOUTH, $none))
-				->add("w", $notW = MolangHelper::stateNotEquals(StateNames::WALL_CONNECTION_TYPE_WEST, $none))
-				->add("e", $notE = MolangHelper::stateNotEquals(StateNames::WALL_CONNECTION_TYPE_EAST, $none))
-				->add("ns", $isNS = MolangHelper::and($notN, $notS, $isW, $isE))
-				->add("we", $isWE = MolangHelper::and($isN, $isS, $notW, $notE))
-				->add("mid", MolangHelper::or(
-					MolangHelper::stateEquals(StateNames::WALL_POST_BIT, true),
-					MolangHelper::not(MolangHelper::or($isNS, $isWE))
-				))
-		);
+		$geometry = new GeometryBlockComponent(NexlyGeometry::WALL);
+		$connected = [];
+		$tall = [];
+		foreach (["n" => StateNames::WALL_CONNECTION_TYPE_NORTH, "s" => StateNames::WALL_CONNECTION_TYPE_SOUTH,
+			"w" => StateNames::WALL_CONNECTION_TYPE_WEST, "e" => StateNames::WALL_CONNECTION_TYPE_EAST] as $bone => $property) {
+			$connected[$bone] = MolangHelper::stateNotEquals($property, $none);
+			$tall[$bone] = MolangHelper::stateEquals($property, StateValues::WALL_CONNECTION_TYPE_NORTH_TALL);
+			$geometry->add($bone, MolangHelper::stateEquals($property, StateValues::WALL_CONNECTION_TYPE_NORTH_SHORT))
+				->add($bone . "_tall", $tall[$bone]);
+		}
+		$isNS = MolangHelper::and($connected["n"], $connected["s"], $isW, $isE);
+		$isWE = MolangHelper::and($isN, $isS, $connected["w"], $connected["e"]);
+		$mid = MolangHelper::or(MolangHelper::stateEquals(StateNames::WALL_POST_BIT, true), MolangHelper::not(MolangHelper::or($isNS, $isWE)));
+		$geometry->add("mid", $mid);
+		foreach (["ns" => $isNS, "we" => $isWE] as $axis => $straight) {
+			$high = MolangHelper::or($tall[$axis[0]], $tall[$axis[1]]);
+			$visible = MolangHelper::and($straight, MolangHelper::not($mid));
+			$geometry->add($axis, MolangHelper::and($visible, MolangHelper::not($high)))
+				->add($axis . "_tall", MolangHelper::and($visible, $high));
+		}
+		$builder->addComponent($geometry);
 		$builder->addComponent(new LeashableBlockComponent(new Vector3(0, 12, 0)));
 
 		$builder->setMapper(WallBlockMapper::class);
@@ -402,18 +508,25 @@ class BlockCreator
 	 */
 	public static function makeTrapdoor(Builder $builder, Trapdoor $block) : void
 	{
-		$stringId = $builder->getStringId();
-		/** @var MaterialComponent $material */
-		$material = $builder->getComponent(BlockComponentIds::MATERIAL_INSTANCES);
+		$texture = $block instanceof WoodenTrapdoor
+			? self::getWoodTexture($block, trapdoor: true)
+			: ($block instanceof CopperMaterial ? "copper_trapdoor" : "iron_trapdoor");
+		$material = new MaterialComponent([new Material($texture, renderMethod: RenderMethod::ALPHA_TEST)]);
+		$builder->addComponent($material);
 
-		$builder->mapSerializer(static fn (Trapdoor $block) : Writer => PMSerializerHelper::encodeTrapdoor($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Trapdoor => PMDeserializerHelper::decodeTrapdoor(clone $block, $in));
+		$builder->addTrait(new BlockTrait(TraitId::PLACEMENT_DIRECTION, new TraitState(TraitStateId::CARDINAL_DIRECTION), rotationOffset: 180.0));
+		$builder->addProperty(new PlacementProperty(StateNames::MC_CARDINAL_DIRECTION));
+		self::addVerticalHalf($builder);
+		self::addStateProperties($builder, CommonProperties::getInstance()->trapdoorProperties, [StateNames::OPEN_BIT]);
 
-		$builder->addProperty(new Property(StateNames::DIRECTION, PropertyHelper::get("horizontalFacing5Minus")));
-		$builder->addProperty(new Property(StateNames::UPSIDE_DOWN_BIT, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::OPEN_BIT, PropertyHelper::BOOL));
-
-		$builder->addComponent(new OnInteractBlockComponent());
+		if ($block instanceof ManualOpening) {
+			$builder->addProperty(new OpeningPowerProperty());
+		}
+		if ($block instanceof IronTrapdoor) {
+			$builder->removeComponent(BlockComponentIds::ON_INTERACT);
+		} else {
+			$builder->addComponent(new OnInteractBlockComponent());
+		}
 
 		$builder->addComponent($geometryComponent = (new GeometryBlockComponent(identifier: NexlyGeometry::TRAPDOOR, cullingType: CullingType::TRAPDOOR)));
 		$builder->addComponent(new ItemVisualBlockComponent($geometryComponent, $material));
@@ -422,6 +535,12 @@ class BlockCreator
 		$builder->addComponent(new CollisionBoxBlockComponent(true, [$box]));
 		$builder->addComponent(new SelectionBoxBlockComponent(true, [$box]));
 
+		if ($block instanceof CopperMaterial) {
+			foreach (self::copperVariants($builder, $block) as $id => $prefix) {
+				$variant = new MaterialComponent([new Material($prefix . "copper_trapdoor", renderMethod: RenderMethod::ALPHA_TEST)]);
+				$builder->addPaletteEntry($id, asItem: true, componentOverrides: [$variant, new ItemVisualBlockComponent($geometryComponent, $variant)]);
+			}
+		}
 		$builder->setMapper(TrapdoorBlockMapper::class);
 	}
 
@@ -430,16 +549,20 @@ class BlockCreator
 	 */
 	public static function makeHopper(Builder $builder, Hopper $block) : void
 	{
-		$stringId = $builder->getStringId();
-
-		$builder->mapSerializer(static fn (Hopper $block) : Writer => SerializerHelper::encodeHopper($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Hopper => DeserializerHelper::decodeHopper(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::FACING_DIRECTION, PropertyHelper::get("facing")));
-		$builder->addProperty(new Property(StateNames::TOGGLE_BIT, PropertyHelper::BOOL));
+		$builder->addProperty(new ValueFromIntProperty(
+			StateNames::FACING_DIRECTION,
+			ValueMappings::getInstance()->facingExceptUp,
+			static fn (Hopper $state) : int => $state->getFacing(),
+			static fn (Hopper $state, int $value) => $state->setFacing($value)
+		));
+		$builder->addProperty(new BoolProperty(
+			StateNames::TOGGLE_BIT,
+			static fn (Hopper $state) : bool => $state->isPowered(),
+			static fn (Hopper $state, bool $value) => $state->setPowered($value)
+		));
 
 		$builder->addComponent(
-			(new GeometryBlockComponent(NexlyGeometry::HOPPER))
+			$geometry = (new GeometryBlockComponent(NexlyGeometry::HOPPER))
 				->add("ground", MolangHelper::stateEquals(StateNames::FACING_DIRECTION, Facing::DOWN))
 				->add("north", MolangHelper::stateEquals(StateNames::FACING_DIRECTION, Facing::NORTH))
 				->add("south", MolangHelper::stateEquals(StateNames::FACING_DIRECTION, Facing::SOUTH))
@@ -447,14 +570,23 @@ class BlockCreator
 				->add("east", MolangHelper::stateEquals(StateNames::FACING_DIRECTION, Facing::EAST))
 		);
 
-		$builder->addComponent(new MaterialComponent([
-			new Material($builder->getName() . "_top", target: Target::UP, renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED),
-			new Material($builder->getName() . "_inside", target: Target::DOWN, renderMethod: RenderMethod::ALPHA_TEST),
-			new Material($builder->getName() . "_outside", target: Target::NORTH, renderMethod: RenderMethod::ALPHA_TEST),
-			new Material($builder->getName() . "_outside", target: Target::SOUTH, renderMethod: RenderMethod::ALPHA_TEST),
-			new Material($builder->getName() . "_outside", target: Target::WEST, renderMethod: RenderMethod::ALPHA_TEST),
-			new Material($builder->getName() . "_outside", target: Target::EAST, renderMethod: RenderMethod::ALPHA_TEST)
+		$builder->addComponent($material = new MaterialComponent([
+			new Material("hopper_top", target: Target::UP, renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED),
+			new Material("hopper_inside", target: Target::DOWN, renderMethod: RenderMethod::ALPHA_TEST),
+			new Material("hopper_outside", target: Target::NORTH, renderMethod: RenderMethod::ALPHA_TEST),
+			new Material("hopper_outside", target: Target::SOUTH, renderMethod: RenderMethod::ALPHA_TEST),
+			new Material("hopper_outside", target: Target::WEST, renderMethod: RenderMethod::ALPHA_TEST),
+			new Material("hopper_outside", target: Target::EAST, renderMethod: RenderMethod::ALPHA_TEST)
 		]));
+		$builder->addComponent(new ItemVisualBlockComponent(
+			(new GeometryBlockComponent(NexlyGeometry::HOPPER))
+				->add("ground", true)
+				->add("north", false)
+				->add("south", false)
+				->add("west", false)
+				->add("east", false),
+			$material
+		));
 	}
 
 	/**
@@ -462,12 +594,32 @@ class BlockCreator
 	 */
 	public static function makeFurnace(Builder $builder, Furnace $block) : void
 	{
-		[$unlitId, $litId] = StringsHelper::wood($builder->getStringId());
+		[$unlitId, $litId] = StringsHelper::furnace($builder->getStringId());
+		$variantId = $builder->getStringId() === $litId ? $unlitId : $litId;
+		$variantIsLit = $variantId === $litId;
 
-		$builder->mapSerializer(static fn (Furnace $block) : Writer => PMSerializerHelper::encodeFurnace($block, $unlitId, $litId));
-		$builder->mapDeserializer(static fn (Reader $in) : Furnace => DeserializerHelper::decodeFurnace(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::MC_CARDINAL_DIRECTION, PropertyHelper::MC_CARDINAL_DIRECTION));
+		$builder->mapFlattenedId(FlattenedIdModel::create($block)
+			->idComponents([new BoolFromStringProperty("id", $unlitId, $litId, static fn (Furnace $state) : bool => $state->isLit(), static fn (Furnace $state, bool $lit) => $state->setLit($lit))]));
+		$name = explode(":", $unlitId, 2)[1];
+		$materials = static fn (bool $lit) => new MaterialComponent([
+			new Material($name . "_side"),
+			new Material($name . "_top", target: Target::UP),
+			new Material($name . "_top", target: Target::DOWN),
+			new Material($name . ($lit ? "_front_on" : "_front_off"), target: Target::NORTH)
+		]);
+		$builder->addPaletteEntry($variantId, componentOverrides: [
+			new LightEmissionBlockComponent($variantIsLit ? 13 : 0),
+			$materials($variantIsLit)
+		]);
+		$builder->addComponent($materials(!$variantIsLit));
+		$builder->addComponent(new LightEmissionBlockComponent($variantIsLit ? 0 : 13));
+		$builder->addComponent(new GeometryBlockComponent());
+		$builder->addProperty(CommonProperties::getInstance()->horizontalFacingCardinal);
+		$builder->addTrait(new BlockTrait(TraitId::PLACEMENT_DIRECTION, new TraitState(TraitStateId::CARDINAL_DIRECTION), rotationOffset: 180.0));
+		foreach (["north" => 0, "west" => 90, "south" => 180, "east" => 270] as $face => $rotation) {
+			$builder->addPermutation(Permutation::create(MolangHelper::stateEquals(StateNames::MC_CARDINAL_DIRECTION, $face))
+				->addComponent(new TransformationBlockComponent(rotation: new Vector3(0, $rotation, 0))));
+		}
 	}
 
 	/**
@@ -475,17 +627,23 @@ class BlockCreator
 	 */
 	public static function makeHead(Builder $builder, HeadBlock $block) : void
 	{
-		$stringId = $builder->getStringId();
-
-		$builder->mapSerializer(static fn (HeadBlock $block) : Writer => SerializerHelper::encodeHeadBlock($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : HeadBlock => DeserializerHelper::decodeHeadBlock(clone $block, $in));
-
 		$rotations = range($block::MIN_ROTATION, $block::MAX_ROTATION);
 
-		$builder->addProperty(new Property(StateNames::FACING_DIRECTION, PropertyHelper::get("facingExceptDown")));
-		$builder->addProperty(new Property(StateNames::ROTATION, $rotations));
+		$builder->addProperty(new ValueFromIntProperty(
+			StateNames::FACING_DIRECTION,
+			ValueMappings::getInstance()->facingExceptDown,
+			static fn (HeadBlock $state) : int => $state->getFacing(),
+			static fn (HeadBlock $state, int $value) => $state->setFacing($value)
+		));
+		$builder->addProperty(new IntProperty(
+			StateNames::ROTATION,
+			HeadBlock::MIN_ROTATION,
+			HeadBlock::MAX_ROTATION,
+			static fn (HeadBlock $state) : int => $state->getRotation(),
+			static fn (HeadBlock $state, int $value) => $state->setRotation($value)
+		));
 
-		$geometryComponent = new GeometryBlockComponent(identifier: NexlyGeometry::HEAD_BLOCK);
+		$geometryComponent = new GeometryBlockComponent(identifier: $block->usesSkinTexture() ? NexlyGeometry::SKIN_HEAD : NexlyGeometry::HEAD_BLOCK);
 		foreach ($rotations as $rot) {
 			$geometryComponent->add("bone_$rot", MolangHelper::stateEquals(StateNames::ROTATION, $rot));
 		}
@@ -501,14 +659,10 @@ class BlockCreator
 	 */
 	public static function makeLadder(Builder $builder, Ladder $block) : void
 	{
-		$stringId = $builder->getStringId();
-
-		$builder->mapSerializer(static fn (Ladder $block) : Writer => SerializerHelper::encodeLadder($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Ladder => DeserializerHelper::decodeLadder(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::FACING_DIRECTION, PropertyHelper::get("horizontalFacingClassic")));
+		$builder->addProperty(CommonProperties::getInstance()->horizontalFacingClassic);
 
 		$builder->addComponent(new GeometryBlockComponent(NexlyGeometry::LADDER));
+		$builder->setItemIcon($builder->getName());
 
 		$builder->setMapper(LadderBlockMapper::class);
 	}
@@ -518,12 +672,13 @@ class BlockCreator
 	 */
 	public static function makeFarmland(Builder $builder, Farmland $block) : void
 	{
-		$stringId = $builder->getStringId();
-
-		$builder->mapSerializer(static fn (Farmland $block) : Writer => SerializerHelper::encodeFarmland($block, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Farmland => DeserializerHelper::decodeFarmland(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::MOISTURIZED_AMOUNT, range(0, Farmland::MAX_WETNESS)));
+		$builder->addProperty(new IntProperty(
+			StateNames::MOISTURIZED_AMOUNT,
+			0,
+			Farmland::MAX_WETNESS,
+			static fn (Farmland $state) : int => $state->getWetness(),
+			static fn (Farmland $state, int $value) => $state->setWetness($value)
+		));
 
 		$builder->addComponent(new MaterialComponent([
 			new Material(
@@ -541,19 +696,449 @@ class BlockCreator
 		$builder->setMapper(FarmlandBlockMapper::class);
 	}
 
+	public static function makeAzalea(Builder $builder, Azalea $block) : void
+	{
+		// Both vanilla variants use the same crossed stem. Only the canopy changes.
+		$flowering = $block->getName() === VanillaBlocks::FLOWERING_AZALEA()->getName()
+			|| str_ends_with($builder->getName(), "flowering_azalea");
+		$leaves = $flowering ? "flowering_azalea" : "azalea";
+		$geometry = new GeometryBlockComponent(NexlyGeometry::AZALEA);
+		$materials = new MaterialComponent([
+			new Material($builder->getName(), renderMethod: RenderMethod::ALPHA_TEST, faceDimming: false),
+			new Material($leaves . "_side", "canopy", RenderMethod::ALPHA_TEST),
+			new Material($leaves . "_top", "top", RenderMethod::ALPHA_TEST)
+		]);
+		$builder->addComponent($geometry);
+		$builder->addComponent($materials);
+		$builder->addComponent(new ItemVisualBlockComponent($geometry, $materials));
+		$builder->addComponent(new CollisionBoxBlockComponent(true, [
+			new BoxCollision(new Vector3(-2, 0, -2), new Vector3(4, 8, 4)),
+			new BoxCollision(new Vector3(-8, 8, -8), new Vector3(16, 8, 16))
+		]));
+		$builder->addComponent(new SelectionBoxBlockComponent(true));
+		if ($block->hasTypeTag(BlockTypeTags::POTTABLE_PLANTS)) {
+			$builder->addComponent(new FlowerPottableBlockComponent());
+			$pot = "potted_" . $leaves . "_bush";
+			$builder->addComponent(new EmbeddedVisualBlockComponent(
+				new GeometryBlockComponent(NexlyGeometry::AZALEA . "_potted"),
+				new MaterialComponent([
+					new Material($pot . "_plant", renderMethod: RenderMethod::ALPHA_TEST, faceDimming: false),
+					new Material($pot . "_side", "canopy", RenderMethod::ALPHA_TEST),
+					new Material($pot . "_top", "top", RenderMethod::ALPHA_TEST)
+				])
+			));
+		}
+	}
+
 	/**
-	 * Create permutations for flower blocks
+	 * Applies the shared Bedrock plant visual without granting potability to every plant by assumption.
 	 */
-	public static function makeFlower(Builder $builder, Flower $block) : void
+	public static function makeCrossPlant(Builder $builder, Block $block) : void
 	{
 		$materials = [new Material($builder->getName(), renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED, ambientOcclusion: 0.0, faceDimming: false)];
+		$geometry = new GeometryBlockComponent(Geometry::CROSS);
+		$builder->setItemIcon($builder->getName());
 
 		$builder->addComponent(new SelectionBoxBlockComponent(true, [BoxCollision::FLOWER()]));
-		$builder->addComponent($geometryComponent = new GeometryBlockComponent(Geometry::CROSS));
+		$builder->addComponent($geometry);
 		$builder->addComponent(new MaterialComponent($materials));
-		$builder->addComponent(new FlowerPottableBlockComponent());
-		$builder->addComponent(new EmbeddedVisualBlockComponent($geometryComponent, new MaterialComponent($materials)));
-		$builder->addComponent(new RandomOffsetBlockComponent(new BlockPosition(0, 0, 0), new RangeOffset(new Vector3(-4, 1, -4), new Vector3(4, 0, 4))));
+		$builder->addComponent(new EmbeddedVisualBlockComponent($geometry, new MaterialComponent($materials)));
+
+		if ($block->hasTypeTag(BlockTypeTags::POTTABLE_PLANTS)) {
+			$builder->addComponent(new FlowerPottableBlockComponent());
+		}
+
+		if (!$block instanceof DoublePlant) {
+			$builder->addComponent(new RandomOffsetBlockComponent(new BlockPosition(0, 0, 0), new RangeOffset(new Vector3(-4, 1, -4), new Vector3(4, 0, 4))));
+		}
+	}
+
+	public static function makeTorch(Builder $builder, Torch $block) : void
+	{
+		$builder->addComponent(new PlacementFilterBlockComponent([
+			new PlacementCondition([PlacementFace::UP, PlacementFace::SIDE])
+		]));
+		if ($block instanceof RedstoneTorch) {
+			[$namespace, $path] = explode(":", $builder->getStringId(), 2);
+			$path = str_starts_with($path, "unlit_") ? substr($path, 6) : $path;
+			$litId = $namespace . ":" . $path;
+			$unlitId = $namespace . ":unlit_" . $path;
+			$builder->mapFlattenedId(FlattenedIdModel::create($block)
+				->idComponents([
+					$namespace . ":",
+					new BoolFromStringProperty("lit", "unlit_", "", static fn (RedstoneTorch $state) : bool => $state->isLit(), static fn (RedstoneTorch $state, bool $lit) => $state->setLit($lit)),
+					$path
+				])
+				->properties([CommonProperties::getInstance()->torchFacing]));
+			$lit = $litId === $builder->getStringId();
+			$texture = $lit ? "redstone_torch_on" : "redstone_torch_off";
+			$builder->addPaletteEntry($lit ? $unlitId : $litId, componentOverrides: [
+				new LightEmissionBlockComponent($lit ? 0 : 7),
+				new MaterialComponent([new Material($lit ? "redstone_torch_off" : "redstone_torch_on", renderMethod: RenderMethod::ALPHA_TEST)])
+			]);
+			$builder->addComponent(new LightEmissionBlockComponent($lit ? 7 : 0));
+		} else {
+			$builder->addProperty(CommonProperties::getInstance()->torchFacing);
+			$texture = match ($block->getName()) {
+				"Soul Torch" => "soul_torch",
+				"Copper Torch" => "copper_torch",
+				default => "torch_on"
+			};
+		}
+		$builder->addComponent(new GeometryBlockComponent(TorchBlockMapper::FLOOR_GEOMETRY));
+		$builder->addComponent(new MaterialComponent([new Material($texture, renderMethod: RenderMethod::ALPHA_TEST)]));
+		$builder->setItemIcon($texture);
+		$builder->setMapper(TorchBlockMapper::class);
+	}
+
+	public static function makeEndRod(Builder $builder, EndRod $block) : void
+	{
+		$builder->addProperty(new ValueFromIntProperty(
+			StateNames::FACING_DIRECTION,
+			ValueMappings::getInstance()->facingEndRod,
+			static fn (EndRod $state) : int => $state->getFacing(),
+			static fn (EndRod $state, int $value) => $state->setFacing($value)
+		));
+		$builder->addComponent($geometry = new GeometryBlockComponent(NexlyGeometry::END_ROD));
+		$material = new MaterialComponent([new Material("end_rod", target: "end_rod", renderMethod: RenderMethod::ALPHA_TEST)]);
+		$builder->addComponent($material);
+		$builder->addComponent(new ItemVisualBlockComponent($geometry, $material));
+		$builder->addComponent(new LightEmissionBlockComponent(14));
+		$builder->setMapper(EndRodBlockMapper::class);
+	}
+
+	public static function makeButton(Builder $builder, Button $block) : void
+	{
+		$texture = $block instanceof WoodenButton ? self::getWoodTexture($block) : ($block instanceof StoneButton ? "stone" : $builder->getName());
+		$builder->addComponent($material = new MaterialComponent([new Material($texture)]));
+		$builder->addComponent($geometry = new GeometryBlockComponent(Geometry::BUTTON));
+		$builder->addComponent(new ItemVisualBlockComponent($geometry, $material));
+		self::addStateProperties($builder, CommonProperties::getInstance()->buttonProperties, [
+			StateNames::FACING_DIRECTION,
+			StateNames::BUTTON_PRESSED_BIT
+		]);
+		$builder->setMapper(ButtonBlockMapper::class);
+	}
+
+	public static function makePressurePlate(Builder $builder, PressurePlate $block) : void
+	{
+		$texture = match (true) {
+			$block instanceof WoodenPressurePlate => $block->getWoodType() === WoodType::OAK ? "planks" : strtolower($block->getWoodType()->name) . "_planks",
+			$block instanceof StonePressurePlate => $block->getTypeId() === BlockTypeIds::POLISHED_BLACKSTONE_PRESSURE_PLATE
+				|| $block->getName() === "Polished Blackstone Pressure Plate" || str_ends_with($builder->getName(), "polished_blackstone_pressure_plate")
+				? "polished_blackstone" : "stone",
+			$block instanceof WeightedPressurePlate => PressurePlateSettings::factor($block) === 1.0 ? "gold_block" : "iron_block",
+			default => $builder->getName(),
+		};
+		$builder->addComponent($material = new MaterialComponent([new Material($texture)]));
+		$builder->addComponent($geometry = new GeometryBlockComponent(Geometry::PRESSURE_PLATE_UP));
+		$builder->addComponent(new ItemVisualBlockComponent($geometry, $material));
+		$descriptor = match (true) {
+			$block instanceof NexlyStonePressurePlate, $block instanceof NexlyWoodenPressurePlate => new IntProperty(
+				StateNames::REDSTONE_SIGNAL, 0, 15,
+				static fn (NexlyStonePressurePlate|NexlyWoodenPressurePlate $state) : int => $state->getStoredSignal(),
+				static fn (NexlyStonePressurePlate|NexlyWoodenPressurePlate $state, int $value) => $state->setStoredSignal($value)
+			),
+			$block instanceof SimplePressurePlate => CommonProperties::getInstance()->simplePressurePlateProperties[0],
+			$block instanceof WeightedPressurePlate => CommonProperties::getInstance()->analogRedstoneSignal,
+			default => throw new RuntimeException("Unsupported PocketMine pressure plate type " . $block::class . "."),
+		};
+		if ($block instanceof SimplePressurePlate) {
+			// Keep the full Bedrock palette even for custom subclasses that only store a bit.
+			$builder->addPaletteState(StateNames::REDSTONE_SIGNAL, range(0, 15));
+		}
+		$builder->addProperty($descriptor);
+		$builder->setMapper(PressurePlateBlockMapper::class);
+	}
+
+	private static function addSignMaterial(Builder $builder, WoodType $wood) : void
+	{
+		$name = $wood === WoodType::DARK_OAK ? "darkoak" : strtolower($wood->name);
+		$texture = match ($name) {
+			"oak" => "sign",
+			"cherry", "pale_oak", "poplar" => $name . "_planks",
+			default => $name . "_sign"
+		};
+		$icon = match ($name) {
+			"oak" => "sign",
+			"spruce", "birch", "jungle", "acacia", "darkoak" => "sign_" . $name,
+			"warped", "crimson" => $name . "_sign_item",
+			default => $name . "_sign"
+		};
+		$builder->addComponent(new MaterialComponent([new Material($texture)]));
+		$builder->setItemIcon("nexly_item_" . $icon);
+	}
+
+	public static function makeFloorSign(Builder $builder, FloorSign $block) : void
+	{
+		$builder->addProperty(CommonProperties::getInstance()->floorSignLikeRotation);
+		$builder->addComponent(SimpleSignBlockMapper::floorGeometry());
+		self::addSignMaterial($builder, $block->getWoodType());
+		$builder->setMapper(SimpleSignBlockMapper::class);
+	}
+
+	public static function makeWallSign(Builder $builder, WallSign $block) : void
+	{
+		$builder->addProperty(CommonProperties::getInstance()->horizontalFacingClassic);
+		$builder->addComponent(new GeometryBlockComponent(SimpleSignBlockMapper::WALL_GEOMETRY));
+		self::addSignMaterial($builder, $block->getWoodType());
+		$builder->setMapper(SimpleSignBlockMapper::class);
+	}
+
+	public static function makeCandle(Builder $builder, Candle $block) : void
+	{
+		$builder->addProperty(new IntProperty(
+			StateNames::CANDLES,
+			0,
+			3,
+			static fn (Candle $state) : int => $state->getCount(),
+			static fn (Candle $state, int $value) => $state->setCount($value),
+			offset: 1
+		));
+		$builder->addProperty(CommonProperties::getInstance()->lit);
+		$builder->addComponent(new GeometryBlockComponent(NexlyGeometry::CANDLE));
+		$texture = $block instanceof DyedCandle ? strtolower($block->getColor()->name) . "_candle" : "candle";
+		$builder->addComponent(new MaterialComponent([
+			new Material($texture, target: "candle", renderMethod: RenderMethod::ALPHA_TEST),
+			new Material("nexly_" . $texture . "_lit", target: "lit", renderMethod: RenderMethod::ALPHA_TEST)
+		]));
+		$builder->setItemIcon("nexly_item_" . $texture);
+		if ($block instanceof DyedCandle) {
+			self::makeSimpleColored($builder, $block);
+		}
+		$builder->setMapper(CandleBlockMapper::class);
+	}
+
+	public static function makeBell(Builder $builder, Bell $block) : void
+	{
+		$builder->addProperty(BoolProperty::unused(StateNames::TOGGLE_BIT, false));
+		$builder->addProperty(new ValueFromStringProperty(
+			StateNames::ATTACHMENT,
+			ValueMappings::getInstance()->bellAttachmentType,
+			static fn (Bell $state) : BellAttachmentType => $state->getAttachmentType(),
+			static fn (Bell $state, BellAttachmentType $value) => $state->setAttachmentType($value)
+		));
+		$builder->addProperty(CommonProperties::getInstance()->horizontalFacingCardinal);
+		$builder->addComponent(new GeometryBlockComponent(NexlyGeometry::BELL));
+		$builder->addComponent(new MaterialComponent([
+			new Material("bell_bottom", target: "bell_bottom"),
+			new Material("bell_top", target: "bell_top"),
+			new Material("bell_side", target: "bell_side"),
+			new Material("bell_stone", target: "bell_stone"),
+			new Material("dark_oak_planks", target: "bell_wood")
+		]));
+		$builder->setItemIcon("nexly_item_bell");
+		// Bell::onInteract() needs a player to ring, so the generic probe cannot detect it.
+		$builder->addComponent(new OnInteractBlockComponent());
+		$builder->setMapper(BellBlockMapper::class);
+	}
+
+	public static function makeCampfire(Builder $builder, Campfire $block) : void
+	{
+		self::addStateProperties($builder, CommonProperties::getInstance()->campfireProperties, [
+			StateNames::MC_CARDINAL_DIRECTION,
+			StateNames::EXTINGUISHED
+		]);
+		$builder->addComponent(new GeometryBlockComponent(NexlyGeometry::CAMPFIRE));
+		$logTexture = "campfire_log";
+		$fireTexture = $block instanceof SoulCampfire ? "soul_campfire_fire" : "campfire_fire";
+		$material = new MaterialComponent([
+			new Material($logTexture, target: "logs", renderMethod: RenderMethod::ALPHA_TEST),
+			new Material($fireTexture, target: "fire", renderMethod: RenderMethod::ALPHA_TEST)
+		]);
+		$builder->addComponent($material);
+		$builder->setItemIcon($block instanceof SoulCampfire ? "nexly_item_soul_campfire" : "nexly_item_campfire");
+		$builder->setMapper(CampfireBlockMapper::class);
+	}
+
+	public static function makeFlowerPot(Builder $builder, FlowerPot $block) : void
+	{
+		// The plant is stored in PocketMine's FlowerPot tile, not in this block's state bitfield.
+		$builder->addProperty(BoolProperty::unused(StateNames::UPDATE_BIT, false));
+		$builder->addComponent(new GeometryBlockComponent(NexlyGeometry::FLOWER_POT));
+		$builder->addComponent(new MaterialComponent([new Material("flower_pot", renderMethod: RenderMethod::ALPHA_TEST)]));
+		$builder->setItemIcon("nexly_item_flower_pot");
+	}
+
+	public static function makeBrewingStand(Builder $builder, BrewingStand $block) : void
+	{
+		$stateNames = [
+			[BrewingStandSlot::EAST, StateNames::BREWING_STAND_SLOT_A_BIT],
+			[BrewingStandSlot::SOUTHWEST, StateNames::BREWING_STAND_SLOT_B_BIT],
+			[BrewingStandSlot::NORTHWEST, StateNames::BREWING_STAND_SLOT_C_BIT],
+		];
+		foreach ($stateNames as [$slot, $name]) {
+			$builder->addProperty(new BoolProperty(
+				$name,
+				static fn (BrewingStand $state) : bool => $state->hasSlot($slot),
+				static fn (BrewingStand $state, bool $present) => $state->setSlot($slot, $present)
+			));
+		}
+		$geometry = new GeometryBlockComponent(NexlyGeometry::BREWING_STAND);
+		$builder->addComponent($geometry);
+		$material = new MaterialComponent([
+			new Material("brewing_stand_base", target: "base", renderMethod: RenderMethod::ALPHA_TEST),
+			new Material("brewing_stand", target: "post", renderMethod: RenderMethod::ALPHA_TEST),
+			new Material("brewing_stand", target: "bottle", renderMethod: RenderMethod::ALPHA_TEST)
+		]);
+		$builder->addComponent($material);
+		$builder->setItemIcon("nexly_item_brewing_stand");
+		$builder->setMapper(BrewingStandBlockMapper::class);
+	}
+
+	public static function makeAnvil(Builder $builder, Anvil $block) : void
+	{
+		[$undamagedId, $chippedId, $damagedId] = StringsHelper::anvil($builder->getStringId());
+		$geometry = new GeometryBlockComponent(NexlyGeometry::ANVIL);
+		$builder->setMaterial(MaterialType::Metal);
+		$builder->addComponent($geometry);
+		$builder->addComponent(new OnInteractBlockComponent());
+		$builder->mapFlattenedId(FlattenedIdModel::create($block)
+			->idComponents([new ValueFromStringProperty("id", IntFromRawStateMap::string([
+				Anvil::UNDAMAGED => $undamagedId,
+				Anvil::SLIGHTLY_DAMAGED => $chippedId,
+				Anvil::VERY_DAMAGED => $damagedId
+			]), static fn (Anvil $state) : int => $state->getDamage(), static fn (Anvil $state, int $damage) => $state->setDamage($damage))]));
+		foreach ([$undamagedId => "flattened_anvil_top", $chippedId => "chipped_anvil_top", $damagedId => "damaged_anvil_top"] as $id => $top) {
+			$material = new MaterialComponent([
+				new Material("flattened_anvil_base"),
+				new Material($top, target: "top")
+			]);
+			$visual = new ItemVisualBlockComponent($geometry, $material);
+			if ($id === $undamagedId) {
+				$builder->addComponent($material)->addComponent($visual);
+			} else {
+				$builder->addPaletteEntry($id, asItem: true, componentOverrides: [$material, $visual]);
+			}
+		}
+		$builder->addTrait(new BlockTrait(
+			TraitId::PLACEMENT_DIRECTION,
+			new TraitState(TraitStateId::CARDINAL_DIRECTION),
+			rotationOffset: 90.0
+		));
+		$builder->addProperty(CommonProperties::getInstance()->horizontalFacingCardinal);
+		$builder->setMapper(AnvilBlockMapper::class);
+	}
+
+	public static function makeLantern(Builder $builder, Lantern $block) : void
+	{
+		$builder->addProperty(new BoolProperty(
+			StateNames::HANGING,
+			static fn (Lantern $state) : bool => $state->isHanging(),
+			static fn (Lantern $state, bool $value) => $state->setHanging($value)
+		));
+		$texture = $block instanceof CopperMaterial ? "copper_lantern" : ($block->getLightLevel() === 10 ? "soul_lantern" : "lantern");
+		if ($block instanceof CopperMaterial) {
+			foreach (self::copperVariants($builder, $block) as $id => $prefix) {
+				$variant = new MaterialComponent([new Material($prefix . $texture, target: "lantern", renderMethod: RenderMethod::ALPHA_TEST)]);
+				$builder->addPaletteEntry($id, asItem: true, componentOverrides: [$variant]);
+				$builder->setItemIcon("nexly_item_" . $prefix . $texture, $id);
+			}
+		}
+		$builder->addComponent((new GeometryBlockComponent(NexlyGeometry::LANTERN))->add("standing", true)->add("hanging", false));
+		$builder->addComponent(new MaterialComponent([new Material($texture, target: "lantern", renderMethod: RenderMethod::ALPHA_TEST)]));
+		$builder->setItemIcon("nexly_item_" . $texture);
+		$builder->setMapper(LanternBlockMapper::class);
+	}
+
+	public static function makeRail(Builder $builder, Rail $block) : void
+	{
+		$builder->addProperty(new IntProperty(
+			StateNames::RAIL_DIRECTION,
+			0,
+			9,
+			static fn (Rail $state) : int => $state->getShape(),
+			static fn (Rail $state, int $value) => $state->setShape($value)
+		));
+		self::addRailMapper($builder, $block);
+	}
+
+	public static function makePoweredRail(Builder $builder, PoweredRail $block) : void
+	{
+		$builder->addProperty(new IntProperty(
+			StateNames::RAIL_DIRECTION,
+			0,
+			5,
+			static fn (PoweredRail $state) : int => $state->getShape(),
+			static fn (PoweredRail $state, int $value) => $state->setShape($value)
+		));
+		$builder->addProperty(new BoolProperty(
+			StateNames::RAIL_DATA_BIT,
+			static fn (PoweredRail $state) : bool => $state->isPowered(),
+			static fn (PoweredRail $state, bool $value) => $state->setPowered($value)
+		));
+		self::addRailMapper($builder, $block);
+	}
+
+	public static function makeDetectorRail(Builder $builder, DetectorRail $block) : void
+	{
+		$builder->addProperty(new IntProperty(
+			StateNames::RAIL_DIRECTION,
+			0,
+			5,
+			static fn (DetectorRail $state) : int => $state->getShape(),
+			static fn (DetectorRail $state, int $value) => $state->setShape($value)
+		));
+		$builder->addProperty(new BoolProperty(
+			StateNames::RAIL_DATA_BIT,
+			static fn (DetectorRail $state) : bool => $state->isActivated(),
+			static fn (DetectorRail $state, bool $value) => $state->setActivated($value)
+		));
+		self::addRailMapper($builder, $block);
+	}
+
+	public static function makeActivatorRail(Builder $builder, ActivatorRail $block) : void
+	{
+		$builder->addProperty(new IntProperty(
+			StateNames::RAIL_DIRECTION,
+			0,
+			5,
+			static fn (ActivatorRail $state) : int => $state->getShape(),
+			static fn (ActivatorRail $state, int $value) => $state->setShape($value)
+		));
+		$builder->addProperty(new BoolProperty(
+			StateNames::RAIL_DATA_BIT,
+			static fn (ActivatorRail $state) : bool => $state->isPowered(),
+			static fn (ActivatorRail $state, bool $value) => $state->setPowered($value)
+		));
+		self::addRailMapper($builder, $block);
+	}
+
+	private static function addRailMapper(Builder $builder, Block $block) : void
+	{
+		$geometry = (new GeometryBlockComponent(NexlyGeometry::RAIL))->add("flat", true)->add("ascending", false);
+		$material = RailBlockMapper::getBaseMaterials($block);
+		$builder->addComponent($geometry)->addComponent($material);
+		$builder->setItemIcon($material->getMaterials()[0]->getTexture());
+		$builder->setMapper(RailBlockMapper::class);
+	}
+
+	private static function addVerticalHalf(Builder $builder) : void
+	{
+		$builder->addTrait(new BlockTrait(TraitId::PLACEMENT_POSITION, new TraitState(TraitStateId::VERTICAL_HALF)));
+		$builder->addProperty(new PlacementProperty(StateNames::MC_VERTICAL_HALF));
+	}
+
+	private static function addTwoBlockTrait(Builder $builder) : void
+	{
+		$builder->addTrait(new BlockTrait(
+			TraitId::MULTI_BLOCK,
+			new TraitState(TraitStateId::MULTI_BLOCK_PART),
+			multiBlockDirection: Face::UP,
+			multiBlockParts: 2
+		));
+		$builder->addProperty(new TwoBlockPartProperty());
+	}
+
+	public static function makeDoublePlant(Builder $builder, DoublePlant $block) : void
+	{
+		self::addTwoBlockTrait($builder);
+		self::makeCrossPlant($builder, $block);
+		foreach (["_bottom", "_top"] as $part => $suffix) {
+			$material = new Material($builder->getName() . $suffix, renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED, ambientOcclusion: 0.0, faceDimming: false);
+			$builder->addPermutation(Permutation::create(MolangHelper::stateEquals("minecraft:multi_block_part", $part))
+				->addComponent(new MaterialComponent([$material])));
+		}
 	}
 
 	/**
@@ -565,18 +1150,14 @@ class BlockCreator
 			throw new RuntimeException("Glass pane blocks must extend " . NexlyGlassPane::class . " to be registered.");
 		}
 
-		$stringId = $builder->getStringId();
-		$baseColor = $block instanceof Colored ? $block->getColor() : null;
-
-		$builder->mapSerializer(static fn (GlassPane $state) : Writer => SerializerHelper::encodeGlassPane($state, new Writer(
-			StringsHelper::recolor($stringId, $baseColor, $state instanceof Colored ? $state->getColor() : null)
-		)));
-		$builder->mapDeserializer(static fn (Reader $in) : GlassPane => DeserializerHelper::decodeGlassPane(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::MC_CONNECTION_NORTH, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::MC_CONNECTION_SOUTH, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::MC_CONNECTION_WEST, PropertyHelper::BOOL));
-		$builder->addProperty(new Property(StateNames::MC_CONNECTION_EAST, PropertyHelper::BOOL));
+		$builder->addComponent($material = new MaterialComponent([new Material($builder->getName(), renderMethod: RenderMethod::BLEND)]));
+		$builder->addTrait(new BlockTrait(TraitId::CONNECTION, new TraitState(TraitStateId::CARDINAL_CONNECTIONS)));
+		self::addStateProperties($builder, CommonProperties::getInstance()->horizontalConnectionProperties, [
+			StateNames::MC_CONNECTION_NORTH,
+			StateNames::MC_CONNECTION_SOUTH,
+			StateNames::MC_CONNECTION_WEST,
+			StateNames::MC_CONNECTION_EAST
+		]);
 
 		$n = MolangHelper::stateEquals(StateNames::MC_CONNECTION_NORTH, true);
 		$s = MolangHelper::stateEquals(StateNames::MC_CONNECTION_SOUTH, true);
@@ -617,11 +1198,11 @@ class BlockCreator
 				->add("e", MolangHelper::and($e, MolangHelper::not($straightEW), MolangHelper::not($onlyE)))
 				->add("w", MolangHelper::and($w, MolangHelper::not($straightEW), MolangHelper::not($onlyW)))
 		);
-		$builder->addComponent($material = new MaterialComponent([new Material($builder->getName(), renderMethod: RenderMethod::BLEND)]));
 		$builder->addComponent(new ItemVisualBlockComponent(new GeometryBlockComponent(NexlyGeometry::GLASS_PANE . "_render"), $material));
-		$builder->addComponent(new EmbeddedVisualBlockComponent($geometryComponent, $material));
-		$builder->addComponent(new FlowerPottableBlockComponent());
 
+		if ($block instanceof Colored) {
+			self::makeSimpleColored($builder, $block);
+		}
 		$builder->setMapper(GlassPaneBlockMapper::class);
 	}
 
@@ -630,19 +1211,29 @@ class BlockCreator
 	 */
 	public static function makeLever(Builder $builder, Lever $block) : void
 	{
-		$stringId = $builder->getStringId();
-
-		$builder->mapSerializer(static fn (Lever $state) : Writer => SerializerHelper::encodeLever($state, new Writer($stringId)));
-		$builder->mapDeserializer(static fn (Reader $in) : Lever => DeserializerHelper::decodeLever(clone $block, $in));
-
-		$builder->addProperty(new Property(StateNames::LEVER_DIRECTION, PropertyHelper::LEVER_DIRECTION));
-		$builder->addProperty(new Property(StateNames::OPEN_BIT, PropertyHelper::BOOL));
+		$builder->addProperty(new ValueFromStringProperty(
+			StateNames::LEVER_DIRECTION,
+			ValueMappings::getInstance()->leverFacing,
+			static fn (Lever $state) : LeverFacing => $state->getFacing(),
+			static fn (Lever $state, LeverFacing $value) => $state->setFacing($value)
+		));
+		$builder->addProperty(new BoolProperty(
+			StateNames::OPEN_BIT,
+			static fn (Lever $state) : bool => $state->isActivated(),
+			static fn (Lever $state, bool $value) => $state->setActivated($value)
+		));
 
 		$builder->addComponent(
 			(new GeometryBlockComponent(NexlyGeometry::LEVER))
-			->add("open", MolangHelper::stateEquals(StateNames::OPEN_BIT, true))
-			->add("close", MolangHelper::stateEquals(StateNames::OPEN_BIT, false))
+				->add("on", MolangHelper::stateEquals(StateNames::OPEN_BIT, true))
+				->add("off", MolangHelper::stateEquals(StateNames::OPEN_BIT, false))
 		);
+		$material = new MaterialComponent([
+			new Material("lever_particle", target: "base", renderMethod: RenderMethod::ALPHA_TEST),
+			new Material("lever", target: "handle", renderMethod: RenderMethod::ALPHA_TEST)
+		]);
+		$builder->addComponent($material);
+		$builder->setItemIcon("nexly_item_lever");
 		$builder->addComponent(new CollisionBoxBlockComponent(false));
 		$builder->addComponent(new OnInteractBlockComponent());
 
@@ -663,6 +1254,13 @@ class BlockCreator
 	 */
 	public static function makeCactus(Builder $builder, Cactus $block) : void
 	{
+		$builder->addProperty(new IntProperty(
+			StateNames::AGE,
+			0,
+			Cactus::MAX_AGE,
+			static fn (Cactus $state) : int => $state->getAge(),
+			static fn (Cactus $state, int $value) => $state->setAge($value)
+		));
 		$builder->addComponent(new GeometryBlockComponent(NexlyGeometry::CACTUS));
 		$builder->addComponent(new MaterialComponent([
 			new Material($builder->getName() . "_top", target: Target::UP, renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED),
@@ -670,20 +1268,14 @@ class BlockCreator
 			new Material($builder->getName() . "_side", target: Target::ALL, renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED),
 		]));
 		$builder->addComponent(new SelectionBoxBlockComponent(true, [new BoxCollision(new Vector3(-7.0, 0.0, -7.0), new Vector3(14.0, 16.0, 14.0))]));
-		$builder->addComponent(new CollisionBoxBlockComponent(true, [new BoxCollision(new Vector3(-7.0, 0.0, -7.0), new Vector3(14.0, 16.0, 14.0))]));
 	}
 
 	public static function makeGlass(Builder $builder, Glass $block) : void
 	{
-		$stringId = $builder->getStringId();
-		$baseColor = $block instanceof Colored ? $block->getColor() : null;
-
-		$builder->mapSerializer(static fn (Glass $state) : Writer => new Writer(
-			StringsHelper::recolor($stringId, $baseColor, $state instanceof Colored ? $state->getColor() : null)
-		));
-		$builder->mapDeserializer(static fn (Reader $in) : Glass => clone $block);
-
 		$builder->addComponent(new MaterialComponent([new Material($builder->getName(), renderMethod: RenderMethod::BLEND)]));
+		if ($block instanceof Colored) {
+			self::makeSimpleColored($builder, $block);
+		}
 		$builder->addComponent(new GeometryBlockComponent(identifier: NexlyGeometry::GLASS, cullingType: CullingType::GLASS));
 	}
 
@@ -698,10 +1290,107 @@ class BlockCreator
 
 		$stringId = $builder->getStringId();
 		$baseColor = $block->getColor();
+		$idParts = StringsHelper::coloredIdParts($stringId, $baseColor);
+		// Keep the original identifier for the base colour, even when it contains no colour token.
+		$colorMap = EnumFromRawStateMap::string(DyeColor::class, static function (DyeColor $color) use ($idParts, $baseColor, $stringId) : string {
+			if ($color === $baseColor) {
+				return $stringId;
+			}
+			$name = strtolower($color->name);
+			return $idParts === null ? $stringId . "_" . $name : $idParts[0] . $name . $idParts[1];
+		});
+		$builder->mapFlattenedId(FlattenedIdModel::create($block)->idComponents([
+			new ValueFromStringProperty("color", $colorMap,
+				static fn (Colored $state) : DyeColor => $state->getColor(),
+				static fn (Colored $state, DyeColor $color) => $state->setColor($color)
+			)
+		]));
+		$materials = $builder->getComponent(BlockComponentIds::MATERIAL_INSTANCES);
+		foreach ($colorMap->getRawToValueMap() as $variantId => $color) {
+			if ($variantId === $stringId) {
+				continue;
+			}
 
-		$builder->mapSerializer(static fn (Colored $state) : Writer => new Writer(
-			StringsHelper::recolor($stringId, $baseColor, $state->getColor())
-		));
-		$builder->mapDeserializer(static fn (Reader $in) : Block => clone $block);
+			$rgb = $color->getRgbValue();
+			$overrides = [new MapColorBlockComponent([$rgb->getR(), $rgb->getG(), $rgb->getB()])];
+			if ($materials instanceof MaterialInstancesBlockComponent) {
+				$overrides[] = $variantMaterial = new MaterialInstancesBlockComponent(
+					array_map(
+						static fn (Material $material) => $material->withTexture($idParts === null && $material->getTexture() === $builder->getName()
+							? $builder->getName() . "_" . strtolower($color->name)
+							: StringsHelper::recolor($material->getTexture(), $baseColor, $color)),
+						$materials->getMaterials()
+					),
+					$materials->getMappings()
+				);
+				if ($block instanceof GlassPane) {
+					$overrides[] = new ItemVisualBlockComponent(new GeometryBlockComponent(NexlyGeometry::GLASS_PANE . "_render"), $variantMaterial);
+				} elseif ($block instanceof DyedCandle) {
+					$overrides[] = ItemVisualBlockComponent::sprite("nexly_item_" . strtolower($color->name) . "_candle");
+				}
+			}
+			$builder->addPaletteEntry($variantId, asItem: true, componentOverrides: $overrides);
+		}
+	}
+
+	/** @return \Generator<string, string> Additional identifier => oxidation texture prefix. */
+	private static function copperVariants(Builder $builder, Block&CopperMaterial $block) : \Generator
+	{
+		[$namespace, $name] = explode(":", $builder->getStringId(), 2);
+		$prefixes = CommonProperties::getInstance()->copperIdPrefixes;
+		$prefixes[0] = $namespace . ":";
+		$builder->mapFlattenedId(FlattenedIdModel::create($block)->idComponents([...$prefixes, $name]));
+		foreach (CopperOxidation::cases() as $stage) {
+			foreach ([false, true] as $waxed) {
+				if (!$waxed && $stage === CopperOxidation::NONE) {
+					continue;
+				}
+				$variant = (clone $block)->setOxidation($stage)->setWaxed($waxed);
+				$prefix = $prefixes[2]->serializePlain($variant);
+				yield $prefixes[0] . $prefixes[1]->serializePlain($variant) . $prefix . $name => $prefix;
+			}
+		}
+	}
+
+	private static function getWoodTexture(WoodMaterial $block, bool $trapdoor = false) : string
+	{
+		$woodType = $block->getWoodType();
+		if ($trapdoor) {
+			return match ($woodType) {
+				WoodType::OAK => "trapdoor",
+				WoodType::SPRUCE => "spruce_trapdoor",
+				WoodType::BIRCH => "birch_trapdoor",
+				WoodType::JUNGLE => "jungle_trapdoor",
+				WoodType::ACACIA => "acacia_trapdoor",
+				WoodType::DARK_OAK => "dark_oak_trapdoor",
+				default => strtolower($woodType->name) . "_trapdoor",
+			};
+		}
+
+		return match ($woodType) {
+			WoodType::OAK => "wood_oak",
+			WoodType::SPRUCE => "wood_spruce",
+			WoodType::BIRCH => "wood_birch",
+			WoodType::JUNGLE => "wood_jungle",
+			WoodType::ACACIA => "wood_acacia",
+			WoodType::DARK_OAK => "wood_big_oak",
+			default => strtolower($woodType->name) . "_planks",
+		};
+	}
+
+	/**
+	 * @param StateDescriptor[] $descriptors
+	 * @param list<string>      $stateNames
+	 */
+	private static function addStateProperties(Builder $builder, array $descriptors, array $stateNames) : void
+	{
+		$byName = [];
+		foreach ($descriptors as $descriptor) {
+			$byName[$descriptor->getName()] = $descriptor;
+		}
+		foreach ($stateNames as $name) {
+			$descriptor = $byName[$name] ?? throw new RuntimeException("PocketMine does not provide a descriptor for block state '$name'.");
+			$builder->addProperty($descriptor);
+		}
 	}
 }

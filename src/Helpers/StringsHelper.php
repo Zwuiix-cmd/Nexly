@@ -23,12 +23,16 @@
 namespace Nexly\Helpers;
 
 use pocketmine\block\utils\DyeColor;
-use function count;
 use function explode;
+use function in_array;
 use function str_contains;
 use function str_replace;
+use function str_starts_with;
+use function strlen;
+use function strpos;
 use function strrpos;
 use function strtolower;
+use function substr;
 use function substr_replace;
 
 class StringsHelper
@@ -54,27 +58,25 @@ class StringsHelper
 
 	public static function furnace(string $stringId) : array
 	{
-		if (str_contains($stringId, 'lit_')) {
+		[$namespace, $name] = explode(':', $stringId, 2);
+		if (str_starts_with($name, 'lit_')) {
 			$litId = $stringId;
-			$unlitId = str_replace('lit_', '', $stringId);
+			$unlitId = $namespace . ':' . substr($name, 4);
 			return [$unlitId, $litId];
 		}
 
-		$unlitId = $stringId;
+		return [$stringId, $namespace . ':lit_' . $name];
+	}
 
-		$parts = explode(':', $stringId);
-		$namespace = $parts[0];
-		$name = $parts[1] ?? '';
-
-		$nameParts = explode('_', $name, 2);
-
-		if (count($nameParts) === 2) {
-			$litId = $namespace . ':' . $nameParts[0] . '_lit_' . $nameParts[1];
-		} else {
-			$litId = $namespace . ':lit_' . $name;
+	/** @return array{string, string, string} */
+	public static function anvil(string $stringId) : array
+	{
+		[$namespace, $name] = explode(':', $stringId, 2);
+		if ($name === "anvil") {
+			return [$stringId, $namespace . ":chipped_anvil", $namespace . ":damaged_anvil"];
 		}
 
-		return [$unlitId, $litId];
+		return [$stringId, $stringId . "_chipped", $stringId . "_damaged"];
 	}
 
 	public static function recolor(string $stringId, ?DyeColor $from = null, ?DyeColor $to = null) : string
@@ -84,5 +86,22 @@ class StringsHelper
 		}
 
 		return $stringId;
+	}
+
+	/** @return array{string, string}|null */
+	public static function coloredIdParts(string $stringId, DyeColor $color) : ?array
+	{
+		$colorName = strtolower($color->name);
+		$offset = strpos($stringId, ":");
+		$position = strrpos($stringId, $colorName, $offset === false ? 0 : $offset + 1);
+		if ($position === false || ($position > 0 && !in_array($stringId[$position - 1], [":", "_"], true)) ||
+			!in_array($stringId[$position + strlen($colorName)] ?? "", ["", "_"], true)) {
+			return null;
+		}
+
+		return [
+			substr($stringId, 0, $position),
+			substr($stringId, $position + strlen($colorName))
+		];
 	}
 }
