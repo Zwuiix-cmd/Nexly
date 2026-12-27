@@ -23,6 +23,7 @@
 namespace Nexly\Blocks\Components\Types;
 
 use pocketmine\block\Block;
+use pocketmine\block\Slime;
 
 class StickyType
 {
@@ -31,6 +32,6 @@ class StickyType
 
 	public static function from(Block $block) : ?string
 	{
-		return null;
+		return $block instanceof Slime ? self::SAME : null;
 	}
 }

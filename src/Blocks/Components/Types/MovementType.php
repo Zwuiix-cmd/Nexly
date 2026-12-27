@@ -22,7 +22,6 @@
 
 namespace Nexly\Blocks\Components\Types;
 
-use Nexly\Helpers\ComponentHelper;
 use pocketmine\block\Beacon;
 use pocketmine\block\Bedrock;
 use pocketmine\block\Block;
@@ -39,6 +38,14 @@ use pocketmine\block\Leaves;
 use pocketmine\block\Melon;
 use pocketmine\block\MonsterSpawner;
 use pocketmine\block\Pumpkin;
+use pocketmine\block\tile\Barrel;
+use pocketmine\block\tile\BlastFurnace;
+use pocketmine\block\tile\BrewingStand;
+use pocketmine\block\tile\Chest;
+use pocketmine\block\tile\Hopper;
+use pocketmine\block\tile\NormalFurnace;
+use pocketmine\block\tile\Smoker;
+use function in_array;
 
 final class MovementType
 {
@@ -46,6 +53,15 @@ final class MovementType
 	public const PUSH = 'push';
 	public const POPPED = 'popped';
 	public const IMMOVABLE = 'immovable';
+
+	/** Only classes with a tested, lossless inventory and timer round trip. */
+	public static function supportsContainer(Block $block) : bool
+	{
+		return in_array($block->getIdInfo()->getTileClass(), [
+			Chest::class, Barrel::class, Hopper::class, NormalFurnace::class,
+			BlastFurnace::class, Smoker::class, BrewingStand::class
+		], true);
+	}
 
 	public static function from(Block $block) : ?string
 	{
@@ -56,8 +72,9 @@ final class MovementType
 			$block instanceof EnderChest,
 			$block instanceof EndPortalFrame,
 			$block instanceof Jukebox,
-			$block instanceof Beacon,
-			ComponentHelper::hasTile($block) => self::IMMOVABLE,
+			$block instanceof Beacon => self::IMMOVABLE,
+			self::supportsContainer($block) => self::PUSH_PULL,
+			$block->getIdInfo()->getTileClass() !== null => self::IMMOVABLE,
 
 			$block instanceof Flowable,
 			$block instanceof Leaves,
