@@ -26,9 +26,12 @@ use InvalidArgumentException;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\StringTag;
+use function array_search;
 
 class LiquidRule
 {
+	private int $stopMask = 0;
+
 	/**
 	 * @param array<string> $stopsLiquidFlowingFromDirection
 	 */
@@ -39,8 +42,12 @@ class LiquidRule
 		protected array             $stopsLiquidFlowingFromDirection = [],
 		protected ?bool             $useLiquidClipping = null,
 	) {
-		if ($this->stopsLiquidFlowingFromDirection !== []) {
-			throw new InvalidArgumentException("Directional liquid flow flags are not yet mapped to the Bedrock network bitmask.");
+		foreach ($this->stopsLiquidFlowingFromDirection as $face) {
+			$index = array_search($face, Face::ALL, true);
+			if ($index === false) {
+				throw new InvalidArgumentException("Expected a liquid direction from Face::ALL.");
+			}
+			$this->stopMask |= 1 << $index;
 		}
 	}
 
@@ -50,7 +57,7 @@ class LiquidRule
 			->setTag("canContainLiquid", new ByteTag($this->canContainLiquid))
 			->setTag("liquidType", new StringTag($this->liquidType))
 			->setTag("onLiquidTouches", new StringTag($this->onLiquidTouches))
-			->setTag("stopsLiquidFromDirection", new ByteTag(0));
+			->setTag("stopsLiquidFromDirection", new ByteTag($this->stopMask));
 		if ($this->useLiquidClipping !== null) {
 			$nbt->setTag("use_liquid_clipping", new ByteTag($this->useLiquidClipping));
 		}
