@@ -30,14 +30,12 @@ use pocketmine\network\mcpe\convert\BlockStateDictionaryEntry;
 use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\SingletonTrait;
-use pocketmine\utils\Utils;
 use ReflectionProperty;
 use function array_values;
 use function count;
 use function hash;
 use function hexdec;
 use function intval;
-use function ksort;
 
 class BlockPalette
 {
@@ -149,7 +147,9 @@ class BlockPalette
 	{
 		$translator = $instance = TypeConverter::getInstance()->getBlockTranslator();
 		$dictionary = $instance->getBlockStateDictionary();
-		$networkIdsAreHashes = $dictionary->useBlockNetworkIdsHashes();
+		if (!$dictionary->useBlockNetworkIdsHashes()) {
+			throw new AssumptionFailedError("Nexly requires block network ID hashes.");
+		}
 
 		$bedrockKnownStates = new ReflectionProperty($dictionary, "states");
 		$stateDataToStateIdLookup = new ReflectionProperty($dictionary, "stateDataToStateIdLookup");
@@ -169,28 +169,11 @@ class BlockPalette
 			$uniqueStates[] = $state;
 		}
 
-		if ($networkIdsAreHashes) {
-			$states = [];
-			foreach ($uniqueStates as $state) {
-				$states[$state->getStateName()][] = $state;
-			}
-			$this->sort($states, $sortedStates, $stateDataToStateIdLookupValue);
-		} else {
-			// With sequential network IDs, keep the canonical palette order intact and append custom states.
-			$stateCounts = [];
-			foreach ($uniqueStates as $state) {
-				$stateCounts[$state->getStateName()] = ($stateCounts[$state->getStateName()] ?? 0) + 1;
-			}
-			foreach ($uniqueStates as $stateId => $state) {
-				$sortedStates[$stateId] = $state;
-				$name = $state->getStateName();
-				if ($stateCounts[$name] === 1) {
-					$stateDataToStateIdLookupValue[$name] = $stateId;
-				} else {
-					$stateDataToStateIdLookupValue[$name][$state->getRawStateProperties()] = $stateId;
-				}
-			}
+		$states = [];
+		foreach ($uniqueStates as $state) {
+			$states[$state->getStateName()][] = $state;
 		}
+		$this->sort($states, $sortedStates, $stateDataToStateIdLookupValue);
 		$dictionary = $translator->getBlockStateDictionary();
 		$bedrockKnownStates->setValue($dictionary, $sortedStates);
 		$stateDataToStateIdLookup->setValue($dictionary, $stateDataToStateIdLookupValue);

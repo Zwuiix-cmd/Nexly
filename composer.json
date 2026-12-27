@@ -38,6 +38,28 @@
         }
     ],
     "scripts": {
+        "test": [
+            "@php tests/variants.php",
+            "@php tests/item_components.php",
+            "@php tests/protocol_components.php",
+            "@php tests/legacy_placement.php",
+            "@php tests/placement.php",
+            "@php tests/permutations.php",
+            "@php tests/redstone_models.php",
+            "@php tests/pressure_plates.php",
+            "@php tests/redstone.php",
+            "@php tests/redstone_components.php",
+            "@php tests/rails.php",
+            "@php tests/wire.php",
+            "@php tests/piston.php",
+            "@php tests/piston_blocks.php",
+            "@php tests/hopper.php",
+            "@php tests/anvil.php",
+            "@php tests/anvil_transaction.php",
+            "@php tests/anvil_request.php",
+            "@php tests/water.php",
+            "@php tests/waterlogging.php"
+        ],
         "make": [
             "@composer install --classmap-authoritative --ignore-platform-reqs",
             "@php -dphar.readonly=0 build/compiler.php"

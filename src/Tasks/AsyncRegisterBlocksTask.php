@@ -22,10 +22,11 @@
 
 namespace Nexly\Tasks;
 
+use Closure;
 use Nexly\Blocks\BlockPalette;
 use Nexly\Blocks\Components\AsyncBlockComponent;
+use Nexly\Blocks\Components\BlockComponent;
 use Nexly\Blocks\NexlyBlocks;
-use Nexly\Blocks\Permutations\BlockProperty;
 use Nexly\Blocks\Permutations\Permutation;
 use Nexly\Blocks\Traits\BlockTrait;
 use pmmp\thread\ThreadSafeArray;
@@ -33,10 +34,15 @@ use pocketmine\block\Block;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\data\bedrock\block\convert\BlockStateWriter;
 use pocketmine\network\mcpe\protocol\serializer\NetworkNbtSerializer;
+use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\scheduler\AsyncTask;
+use function array_map;
 use function base64_decode;
+use function base64_encode;
 use function is_string;
 use function json_decode;
+use function json_encode;
+use const JSON_THROW_ON_ERROR;
 
 class AsyncRegisterBlocksTask extends AsyncTask
 {
@@ -48,10 +54,16 @@ class AsyncRegisterBlocksTask extends AsyncTask
 	protected ThreadSafeArray $traits;
 	protected ThreadSafeArray $serializer;
 	protected ThreadSafeArray $deserializer;
+	protected ThreadSafeArray $paletteEntries;
+	protected ThreadSafeArray $stateMappings;
 
 	/**
-	 * @param Closure[] $blocks
-	 * @phpstan-param array<string, array{(Closure(int): Block), (Closure(BlockStateWriter): Block), (Closure(Block): BlockStateReader)}> $blocks
+	 * @param array<string, array{
+	 *     int, Closure(int): Block, string, string, string, string,
+	 *     (Closure(Block): BlockStateWriter)|null, (Closure(BlockStateReader): Block)|null,
+	 *     array<string, array{componentOverrides: BlockComponent[], permutationComponentOverrides: BlockComponent[], asItem: bool}>,
+	 *     ?string
+	 * }> $blocks
 	 */
 	public function __construct(array $blocks)
 	{
@@ -63,8 +75,10 @@ class AsyncRegisterBlocksTask extends AsyncTask
 		$this->traits = new ThreadSafeArray();
 		$this->serializer = new ThreadSafeArray();
 		$this->deserializer = new ThreadSafeArray();
+		$this->paletteEntries = new ThreadSafeArray();
+		$this->stateMappings = new ThreadSafeArray();
 
-		foreach ($blocks as $stringId => [$numericId, $func, $properties, $permutations, $components, $traits, $serializer, $deserializer]) {
+		foreach ($blocks as $stringId => [$numericId, $func, $properties, $permutations, $components, $traits, $serializer, $deserializer, $paletteEntries, $stateMappings]) {
 			$this->numericIds[$stringId] = $numericId;
 			$this->func[$stringId] = $func;
 			$this->properties[$stringId] = $properties;
@@ -73,21 +87,44 @@ class AsyncRegisterBlocksTask extends AsyncTask
 			$this->traits[$stringId] = $traits;
 			$this->serializer[$stringId] = $serializer;
 			$this->deserializer[$stringId] = $deserializer;
+			$this->paletteEntries[$stringId] = json_encode(array_map(static fn (array $variant) => [
+				"componentOverrides" => array_map(static fn (BlockComponent $component) => [
+					"name" => $component->getName(),
+					"nbt" => base64_encode((new CacheableNbt($component->toNBT()))->getEncodedNbt())
+				], $variant["componentOverrides"]),
+				"permutationComponentOverrides" => array_map(static fn (BlockComponent $component) => [
+					"name" => $component->getName(),
+					"nbt" => base64_encode((new CacheableNbt($component->toNBT()))->getEncodedNbt())
+				], $variant["permutationComponentOverrides"]),
+				"asItem" => $variant["asItem"]
+			], $paletteEntries), JSON_THROW_ON_ERROR);
+			$this->stateMappings[$stringId] = $stateMappings;
 		}
 	}
 
 	public function onRun() : void
 	{
 		foreach ($this->func as $stringId => $blockFunc) {
-			// We do not care about the model or creative inventory data in other threads since it is unused outside of
-			// the main thread.
+			// Workers restore the compiled state mappings without transferring the PocketMine model.
 			$builder = NexlyBlocks::buildComplex($stringId, $blockFunc)
 				->setNumericId($this->numericIds[$stringId])
 				->mapSerializer($this->serializer[$stringId])
 				->mapDeserializer($this->deserializer[$stringId]);
+			foreach (json_decode($this->paletteEntries[$stringId], true, flags: JSON_THROW_ON_ERROR) as $variantId => $variant) {
+				$decodeComponents = static fn (array $components) => array_map(
+					static fn (array $component) => new AsyncBlockComponent($component["name"], $component["nbt"]),
+					$components
+				);
+				$builder->addPaletteEntry(
+					$variantId,
+					$variant["asItem"],
+					$decodeComponents($variant["componentOverrides"]),
+					$decodeComponents($variant["permutationComponentOverrides"])
+				);
+			}
 
-			foreach (json_decode($this->properties[$stringId], true) as $property) {
-				$builder->addProperty(new BlockProperty($property["name"], $property["values"]));
+			foreach (json_decode($this->properties[$stringId], true) as $name => $values) {
+				$builder->addPaletteState($name, $values);
 			}
 
 			foreach (json_decode($this->permutations[$stringId], true) as $permutation) {
@@ -121,7 +158,8 @@ class AsyncRegisterBlocksTask extends AsyncTask
 				));
 			}
 
-			$builder->register(false, false, true);
+			$stateMappings = $this->stateMappings[$stringId];
+			$builder->register(false, false, true, $stateMappings === null ? null : json_decode($stateMappings, true, flags: JSON_THROW_ON_ERROR));
 		}
 
 		// Sort the block palette
