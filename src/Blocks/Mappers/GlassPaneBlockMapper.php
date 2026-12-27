@@ -41,8 +41,8 @@ class GlassPaneBlockMapper extends BlockMapper
 		$w = $states[StateNames::MC_CONNECTION_WEST];
 		$e = $states[StateNames::MC_CONNECTION_EAST];
 
-		$minX = $w ? -8 : -1;
-		$maxX = $e ? 8 : 1;
+		$minX = $e ? -8 : -1;
+		$maxX = $w ? 8 : 1;
 
 		$minZ = $n ? -8 : -1;
 		$maxZ = $s ? 8 : 1;

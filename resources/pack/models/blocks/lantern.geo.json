@@ -1,0 +1,117 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.lantern",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 1.5,
+				"visible_bounds_height": 2,
+				"visible_bounds_offset": [0, 0.5, 0]
+			},
+			"bones": [
+				{
+					"name": "standing",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-3, 0, -3],
+							"size": [6, 7, 6],
+							"uv": {
+								"north": {"uv": [0, 2], "uv_size": [6, 7], "material_instance": "lantern"},
+								"east": {"uv": [0, 2], "uv_size": [6, 7], "material_instance": "lantern"},
+								"south": {"uv": [0, 2], "uv_size": [6, 7], "material_instance": "lantern"},
+								"west": {"uv": [0, 2], "uv_size": [6, 7], "material_instance": "lantern"},
+								"up": {"uv": [6, 15], "uv_size": [-6, -6], "material_instance": "lantern"},
+								"down": {"uv": [6, 15], "uv_size": [-6, -6], "material_instance": "lantern"}
+							}
+						},
+						{
+							"origin": [-2, 7, -2],
+							"size": [4, 2, 4],
+							"uv": {
+								"north": {"uv": [1, 0], "uv_size": [4, 2], "material_instance": "lantern"},
+								"east": {"uv": [1, 0], "uv_size": [4, 2], "material_instance": "lantern"},
+								"south": {"uv": [1, 0], "uv_size": [4, 2], "material_instance": "lantern"},
+								"west": {"uv": [1, 0], "uv_size": [4, 2], "material_instance": "lantern"},
+								"up": {"uv": [5, 14], "uv_size": [-4, -4], "material_instance": "lantern"},
+								"down": {"uv": [5, 14], "uv_size": [-4, -4], "material_instance": "lantern"}
+							}
+						},
+						{
+							"origin": [-1.4142, 9, 0],
+							"size": [2.8284, 3, 0],
+							"pivot": [0, 10.5, 0],
+							"rotation": [0, 45, 0],
+							"uv": {
+								"north": {"uv": [11, 0], "uv_size": [3, 3], "material_instance": "lantern"},
+								"south": {"uv": [11, 0], "uv_size": [3, 3], "material_instance": "lantern"}
+							}
+						},
+						{
+							"origin": [-1.4142, 9, 0],
+							"size": [2.8284, 3, 0],
+							"pivot": [0, 10.5, 0],
+							"rotation": [0, -45, 0],
+							"uv": {
+								"north": {"uv": [11, 9], "uv_size": [3, 3], "material_instance": "lantern"},
+								"south": {"uv": [11, 9], "uv_size": [3, 3], "material_instance": "lantern"}
+							}
+						}
+					]
+				},
+				{
+					"name": "hanging",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-3, 2, -3],
+							"size": [6, 7, 6],
+							"uv": {
+								"north": {"uv": [0, 2], "uv_size": [6, 7], "material_instance": "lantern"},
+								"east": {"uv": [0, 2], "uv_size": [6, 7], "material_instance": "lantern"},
+								"south": {"uv": [0, 2], "uv_size": [6, 7], "material_instance": "lantern"},
+								"west": {"uv": [0, 2], "uv_size": [6, 7], "material_instance": "lantern"},
+								"up": {"uv": [6, 15], "uv_size": [-6, -6], "material_instance": "lantern"},
+								"down": {"uv": [6, 15], "uv_size": [-6, -6], "material_instance": "lantern"}
+							}
+						},
+						{
+							"origin": [-2, 9, -2],
+							"size": [4, 2, 4],
+							"uv": {
+								"north": {"uv": [1, 0], "uv_size": [4, 2], "material_instance": "lantern"},
+								"east": {"uv": [1, 0], "uv_size": [4, 2], "material_instance": "lantern"},
+								"south": {"uv": [1, 0], "uv_size": [4, 2], "material_instance": "lantern"},
+								"west": {"uv": [1, 0], "uv_size": [4, 2], "material_instance": "lantern"},
+								"up": {"uv": [5, 14], "uv_size": [-4, -4], "material_instance": "lantern"},
+								"down": {"uv": [5, 14], "uv_size": [-4, -4], "material_instance": "lantern"}
+							}
+						},
+						{
+							"origin": [-1.4142, 11, 0],
+							"size": [2.8284, 5, 0],
+							"pivot": [0, 13.5, 0],
+							"rotation": [0, 45, 0],
+							"uv": {
+								"north": {"uv": [11, 0], "uv_size": [3, 6], "material_instance": "lantern"},
+								"south": {"uv": [11, 0], "uv_size": [3, 6], "material_instance": "lantern"}
+							}
+						},
+						{
+							"origin": [-1.4142, 11, 0],
+							"size": [2.8284, 5, 0],
+							"pivot": [0, 13.5, 0],
+							"rotation": [0, -45, 0],
+							"uv": {
+								"north": {"uv": [11, 6], "uv_size": [3, 6], "material_instance": "lantern"},
+								"south": {"uv": [11, 6], "uv_size": [3, 6], "material_instance": "lantern"}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

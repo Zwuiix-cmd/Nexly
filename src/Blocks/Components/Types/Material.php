@@ -27,6 +27,8 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\StringTag;
+use function is_finite;
+use function is_int;
 
 class Material
 {
@@ -47,6 +49,26 @@ class Material
 		if (is_int($packedBools) && ($packedBools < -128 || $packedBools > 127)) {
 			throw new InvalidArgumentException("Packed material flags must fit a signed NBT byte.");
 		}
+	}
+
+	public function getTexture() : string
+	{
+		return $this->texture;
+	}
+
+	public function withTexture(string $texture) : self
+	{
+		return new self(
+			$texture,
+			$this->target,
+			$this->renderMethod,
+			$this->tintMethod,
+			$this->ambientOcclusion,
+			$this->faceDimming,
+			$this->isotropic,
+			$this->packedBools,
+			$this->alphaMaskedTint
+		);
 	}
 
 	public function getTarget() : string

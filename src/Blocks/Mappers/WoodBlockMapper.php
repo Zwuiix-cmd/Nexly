@@ -26,7 +26,6 @@ use Nexly\Blocks\BlockBuilder as Builder;
 use Nexly\Blocks\Components\MaterialInstancesBlockComponent;
 use Nexly\Blocks\Components\TransformationBlockComponent;
 use Nexly\Blocks\Components\Types\Material;
-use Nexly\Blocks\Components\Types\RenderMethod;
 use Nexly\Blocks\Components\Types\Target;
 use Nexly\Blocks\Permutations\Permutation;
 use Nexly\Helpers\MolangHelper;
@@ -48,23 +47,15 @@ class WoodBlockMapper extends BlockMapper
 				StateValues::PILLAR_AXIS_Y => new Vector3(0, 0, 0),
 				StateValues::PILLAR_AXIS_Z => new Vector3(90, 0, 0),
 				default => throw new RuntimeException("Invalid axis"),
-			}))
-			->addComponent(new MaterialInstancesBlockComponent([
-				new Material(
-					texture: $builder->getName() . "_top",
-					target: Target::UP,
-					renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED
-				),
-				new Material(
-					texture: $builder->getName() . "_top",
-					target: Target::DOWN,
-					renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED
-				),
-				new Material(
-					texture: $builder->getName() . "_side",
-					target: Target::ALL,
-					renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED
-				)
-			]));
+			}));
+	}
+
+	public static function materials(string $name) : MaterialInstancesBlockComponent
+	{
+		return new MaterialInstancesBlockComponent([
+			new Material($name . "_top", target: Target::UP),
+			new Material($name . "_top", target: Target::DOWN),
+			new Material($name . "_side")
+		]);
 	}
 }

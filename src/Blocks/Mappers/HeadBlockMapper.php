@@ -41,10 +41,10 @@ class HeadBlockMapper extends BlockMapper
 		$rot = $states[StateNames::ROTATION];
 
 		$translation = match ($dir) {
-			2 => new Vector3(0, 0.25, 0.24),  // North
-			3 => new Vector3(0, 0.25, -0.24), // South
-			4 => new Vector3(0.24, 0.25, 0),  // West
-			5 => new Vector3(-0.24, 0.25, 0), // East
+			2 => new Vector3(0, 0.25, 0.25),  // North
+			3 => new Vector3(0, 0.25, -0.25), // South
+			4 => new Vector3(0.25, 0.25, 0),  // West
+			5 => new Vector3(-0.25, 0.25, 0), // East
 			default => new Vector3(0, 0, 0)   // UP (Sol)
 		};
 
@@ -55,6 +55,6 @@ class HeadBlockMapper extends BlockMapper
 		return Permutation::create($expr)
 			->addComponent(new CollisionBoxBlockComponent(true, [BoxCollision::MOBHEAD()]))
 			->addComponent(new SelectionBoxBlockComponent(true, [BoxCollision::MOBHEAD()]))
-			->addComponent(new TransformationBlockComponent(translation: $translation));
+			->addComponent(new TransformationBlockComponent(rotation: new Vector3(0, match ($dir) { 3 => 180, 4 => 90, 5 => 270, default => 0 }, 0), translation: $translation));
 	}
 }

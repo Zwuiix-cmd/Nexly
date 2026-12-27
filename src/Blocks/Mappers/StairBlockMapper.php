@@ -38,8 +38,8 @@ class StairBlockMapper extends BlockMapper
 {
 	public function map(Builder $builder, Block $block, array $states) : Permutation
 	{
-		$upsideDown = $states[StateNames::UPSIDE_DOWN_BIT];
-		$direction = $states[StateNames::DIRECTION];
+		$upsideDown = $states[StateNames::MC_VERTICAL_HALF] === "top";
+		$direction = $states[StateNames::MC_CARDINAL_DIRECTION];
 		$corner = $states[StateNames::MC_CORNER];
 
 		$collisions = [new BoxCollision(new Vector3(-8, 0, -8), new Vector3(16, 8, 16))];
@@ -49,11 +49,11 @@ class StairBlockMapper extends BlockMapper
 		$effInnerLeft = $upsideDown ? ($corner === StateValues::MC_CORNER_INNER_RIGHT) : ($corner === StateValues::MC_CORNER_INNER_LEFT);
 		$effInnerRight = $upsideDown ? ($corner === StateValues::MC_CORNER_INNER_LEFT) : ($corner === StateValues::MC_CORNER_INNER_RIGHT);
 
-		if (!$effOuterLeft) {
-			$collisions[] = new BoxCollision(new Vector3(-8, 8, -8), new Vector3(8, 8, 8)); // top_nw
-		}
-		if (!$effOuterRight) {
-			$collisions[] = new BoxCollision(new Vector3(0, 8, -8), new Vector3(8, 8, 8)); // top_ne
+		// Adjacent top quarters have the same height and share one collision box.
+		if ($effOuterLeft || $effOuterRight) {
+			$collisions[] = new BoxCollision(new Vector3($effOuterLeft ? 0 : -8, 8, -8), new Vector3(8, 8, 8));
+		} else {
+			$collisions[] = new BoxCollision(new Vector3(-8, 8, -8), new Vector3(16, 8, 8));
 		}
 		if ($effInnerRight) {
 			$collisions[] = new BoxCollision(new Vector3(-8, 8, 0), new Vector3(8, 8, 8)); // top_sw
@@ -63,18 +63,18 @@ class StairBlockMapper extends BlockMapper
 		}
 
 		$expr = MolangHelper::and(
-			MolangHelper::stateEquals(StateNames::UPSIDE_DOWN_BIT, $upsideDown),
-			MolangHelper::stateEquals(StateNames::DIRECTION, $direction),
+			MolangHelper::stateEquals(StateNames::MC_VERTICAL_HALF, $states[StateNames::MC_VERTICAL_HALF]),
+			MolangHelper::stateEquals(StateNames::MC_CARDINAL_DIRECTION, $direction),
 			MolangHelper::stateEquals(StateNames::MC_CORNER, $corner)
 		);
 		return Permutation::create($expr)
 			->addComponent(new CollisionBoxBlockComponent(true, $collisions))
 			->addComponent(new TransformationBlockComponent(
 				rotation: new Vector3($upsideDown ? 180 : 0, match ($direction) {
-					!$upsideDown ? 0 : 1 => 270,    // East
-					!$upsideDown ? 1 : 0 => 90,     // West
-					!$upsideDown ? 2 : 3 => 180,    // South
-					!$upsideDown ? 3 : 2 => 0,      // North
+					"east" => $upsideDown ? 90 : 270,
+					"west" => $upsideDown ? 270 : 90,
+					"south" => $upsideDown ? 0 : 180,
+					"north" => $upsideDown ? 180 : 0,
 					default => throw new RuntimeException("Invalid direction"),
 				}, 0),
 			));

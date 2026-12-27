@@ -1,0 +1,35 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.cactus",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 1.2,
+				"visible_bounds_height": 2,
+				"visible_bounds_offset": [0, 0.5, 0]
+			},
+			"bones": [
+				{
+					"name": "cactus",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-7, 0, -7],
+							"size": [14, 16, 14],
+							"uv": {
+								"north": { "uv": [1, 0], "uv_size": [14, 16] },
+								"south": { "uv": [1, 0], "uv_size": [14, 16] },
+								"east": { "uv": [1, 0], "uv_size": [14, 16] },
+								"west": { "uv": [1, 0], "uv_size": [14, 16] },
+								"up": { "uv": [15, 15], "uv_size": [-14, -14] },
+								"down": { "uv": [15, 1], "uv_size": [-14, 14] }
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -25,6 +25,7 @@ namespace Nexly\Blocks\Components;
 use Attribute;
 use Nexly\Blocks\Components\Types\Material;
 use pocketmine\nbt\tag\CompoundTag;
+use function count;
 
 /**
  * @since 1.19.40
@@ -56,6 +57,17 @@ class MaterialInstancesBlockComponent extends BlockComponent
 	public function getName() : string
 	{
 		return BlockComponentIds::MATERIAL_INSTANCES;
+	}
+
+	/** @return Material[] */
+	public function getMaterials() : array
+	{
+		return $this->materials;
+	}
+
+	public function getMappings() : CompoundTag
+	{
+		return $this->mappings;
 	}
 
 	/**

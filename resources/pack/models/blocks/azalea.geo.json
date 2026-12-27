@@ -1,0 +1,105 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.nexly.azalea",
+				"texture_width": 16,
+				"texture_height": 16
+			},
+			"bones": [
+				{
+					"name": "stem",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-10.16466, 0, 0],
+							"size": [20.32932, 16, 0],
+							"pivot": [0, 0, 0],
+							"rotation": [0, 45, 0],
+							"uv": {
+								"north": { "uv": [0, 0], "uv_size": [16, 16] }
+							}
+						},
+						{
+							"origin": [-10.16466, 0, 0],
+							"size": [20.32932, 16, 0],
+							"pivot": [0, 0, 0],
+							"rotation": [0, -45, 0],
+							"uv": {
+								"north": { "uv": [0, 0], "uv_size": [16, 16] }
+							}
+						}
+					]
+				},
+				{
+					"name": "canopy",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-8, 0, -8],
+							"size": [16, 16, 16],
+							"uv": {
+								"north": { "uv": [0, 0], "uv_size": [16, 16], "material_instance": "canopy" },
+								"south": { "uv": [0, 0], "uv_size": [16, 16], "material_instance": "canopy" },
+								"east": { "uv": [0, 0], "uv_size": [16, 16], "material_instance": "canopy" },
+								"west": { "uv": [0, 0], "uv_size": [16, 16], "material_instance": "canopy" },
+								"up": { "uv": [16, 16], "uv_size": [-16, -16], "material_instance": "top" }
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"description": {
+				"identifier": "geometry.nexly.azalea_potted",
+				"texture_width": 16,
+				"texture_height": 16
+			},
+			"bones": [
+				{
+					"name": "stem",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-8.13173, 4, 0],
+							"size": [16.26346, 16, 0],
+							"pivot": [0, 4, 0],
+							"rotation": [0, 45, 0],
+							"uv": {
+								"north": { "uv": [0, 0], "uv_size": [16, 16] }
+							}
+						},
+						{
+							"origin": [-8.13173, 4, 0],
+							"size": [16.26346, 16, 0],
+							"pivot": [0, 4, 0],
+							"rotation": [0, -45, 0],
+							"uv": {
+								"north": { "uv": [0, 0], "uv_size": [16, 16] }
+							}
+						}
+					]
+				},
+				{
+					"name": "canopy",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-4, 4, -4],
+							"size": [8, 12, 8],
+							"uv": {
+								"north": { "uv": [0, 0], "uv_size": [16, 16], "material_instance": "canopy" },
+								"south": { "uv": [0, 0], "uv_size": [16, 16], "material_instance": "canopy" },
+								"east": { "uv": [0, 0], "uv_size": [16, 16], "material_instance": "canopy" },
+								"west": { "uv": [0, 0], "uv_size": [16, 16], "material_instance": "canopy" },
+								"up": { "uv": [16, 16], "uv_size": [-16, -16], "material_instance": "top" }
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

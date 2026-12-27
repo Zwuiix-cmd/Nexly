@@ -1,0 +1,109 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.campfire",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2,
+				"visible_bounds_offset": [0, 0.5, 0]
+			},
+			"bones": [
+				{
+					"name": "logs",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-7, 0, -8],
+							"size": [4, 4, 16],
+							"uv": {
+								"north": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"south": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"west": {"uv": [0, 1], "uv_size": [16, 4], "material_instance": "logs"},
+								"east": {"uv": [16, 0], "uv_size": [-16, 4], "material_instance": "logs"},
+								"up": {"uv": [0, 0], "uv_size": [16, 4], "uv_rotation": 90, "material_instance": "logs"},
+								"down": {"uv": [0, 0], "uv_size": [16, 4], "uv_rotation": 90, "material_instance": "logs"}
+							}
+						},
+						{
+							"origin": [3, 0, -8],
+							"size": [4, 4, 16],
+							"uv": {
+								"north": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"south": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"west": {"uv": [0, 0], "uv_size": [16, 4], "material_instance": "logs"},
+								"east": {"uv": [16, 1], "uv_size": [-16, 4], "material_instance": "logs"},
+								"up": {"uv": [0, 0], "uv_size": [16, 4], "uv_rotation": 90, "material_instance": "logs"},
+								"down": {"uv": [0, 0], "uv_size": [16, 4], "uv_rotation": 90, "material_instance": "logs"}
+							}
+						},
+						{
+							"origin": [-8, 3, 3],
+							"size": [16, 4, 4],
+							"uv": {
+								"north": {"uv": [0, 0], "uv_size": [16, 4], "material_instance": "logs"},
+								"south": {"uv": [16, 0], "uv_size": [-16, 4], "material_instance": "logs"},
+								"west": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"east": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"up": {"uv": [16, 4], "uv_size": [-16, -4], "material_instance": "logs"},
+								"down": {"uv": [16, 8], "uv_size": [-16, -4], "material_instance": "logs"}
+							}
+						},
+						{
+							"origin": [-8, 3, -7],
+							"size": [16, 4, 4],
+							"uv": {
+								"north": {"uv": [16, 0], "uv_size": [-16, 4], "material_instance": "logs"},
+								"south": {"uv": [0, 0], "uv_size": [16, 4], "material_instance": "logs"},
+								"west": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"east": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"up": {"uv": [16, 4], "uv_size": [-16, -4], "material_instance": "logs"},
+								"down": {"uv": [16, 8], "uv_size": [-16, -4], "material_instance": "logs"}
+							}
+						},
+						{
+							"origin": [-3, 0, -8],
+							"size": [6, 1, 16],
+							"uv": {
+								"north": {"uv": [10, 15], "uv_size": [6, 1], "material_instance": "logs"},
+								"south": {"uv": [0, 15], "uv_size": [6, 1], "material_instance": "logs"},
+								"west": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"east": {"uv": [0, 4], "uv_size": [4, 4], "material_instance": "logs"},
+								"up": {"uv": [0, 8], "uv_size": [16, 6], "uv_rotation": 90, "material_instance": "logs"},
+								"down": {"uv": [0, 8], "uv_size": [16, 6], "uv_rotation": 90, "material_instance": "logs"}
+							}
+						}
+					]
+				},
+				{
+					"name": "flame",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-10.1647, 1, 0],
+							"size": [20.3294, 15, 0],
+							"pivot": [0, 8, 0],
+							"rotation": [0, 45, 0],
+							"uv": {
+								"north": {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "fire"},
+								"south": {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "fire"}
+							}
+						},
+						{
+							"origin": [-10.1647, 1, 0],
+							"size": [20.3294, 15, 0],
+							"pivot": [0, 8, 0],
+							"rotation": [0, -45, 0],
+							"uv": {
+								"north": {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "fire"},
+								"south": {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "fire"}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -24,9 +24,11 @@ namespace Nexly\Blocks\Mappers;
 
 use Nexly\Blocks\BlockBuilder as Builder;
 use Nexly\Blocks\Components\CollisionBoxBlockComponent;
+use Nexly\Blocks\Components\GeometryBlockComponent;
 use Nexly\Blocks\Components\SelectionBoxBlockComponent;
 use Nexly\Blocks\Components\TransformationBlockComponent;
 use Nexly\Blocks\Components\Types\BoxCollision;
+use Nexly\Blocks\Components\Types\NexlyGeometry;
 use Nexly\Blocks\Permutations\Permutation;
 use Nexly\Helpers\MolangHelper;
 use pocketmine\block\Block;
@@ -48,9 +50,17 @@ class FenceGateBlockMapper extends BlockMapper
 			MolangHelper::stateEquals(StateNames::IN_WALL_BIT, $inWall),
 			MolangHelper::stateEquals(StateNames::OPEN_BIT, $open)
 		);
-		return Permutation::create($expr)
+		// In a wall only the model drops three pixels. Translating the entire block
+		// also lowers the collision and lets entities jump over a closed gate.
+		$permutation = Permutation::create($expr);
+		if ($inWall) {
+			$permutation->addComponent((new GeometryBlockComponent(NexlyGeometry::FENCE_GATE . "_in_wall"))
+				->add("open_doors", $open)
+				->add("closed_doors", !$open));
+		}
+		return $permutation
 			->addComponent(new CollisionBoxBlockComponent(!$open, [BoxCollision::FENCE_GATE()]))
-			->addComponent(new SelectionBoxBlockComponent(true, [new BoxCollision(new Vector3(-8, 0, -2), new Vector3(16, 16, 4))]))
+			->addComponent(new SelectionBoxBlockComponent(true, [new BoxCollision(new Vector3(-8, 0, -2), new Vector3(16, $inWall ? 13 : 16, 4))]))
 			->addComponent(new TransformationBlockComponent(
 				rotation: match ($dir) {
 					StateValues::MC_CARDINAL_DIRECTION_NORTH => new Vector3(0, 0, 0),
@@ -58,8 +68,7 @@ class FenceGateBlockMapper extends BlockMapper
 					StateValues::MC_CARDINAL_DIRECTION_EAST => new Vector3(0, 270, 0),
 					StateValues::MC_CARDINAL_DIRECTION_WEST => new Vector3(0, 90, 0),
 					default => throw new RuntimeException("Invalid direction")
-				},
-				translation: new Vector3(0, $inWall ? -0.187 : 0, 0)
+				}
 			));
 	}
 }

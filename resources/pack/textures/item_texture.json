@@ -1,0 +1,105 @@
+{
+	"resource_pack_name": "nexly",
+	"texture_name": "atlas.items",
+	"texture_data": {
+		"nexly_bell": {
+			"textures": "textures/items/villagebell"
+		},
+		"nexly_black_candle": {
+			"textures": "textures/items/candles/black_candle"
+		},
+		"nexly_blue_candle": {
+			"textures": "textures/items/candles/blue_candle"
+		},
+		"nexly_brown_candle": {
+			"textures": "textures/items/candles/brown_candle"
+		},
+		"nexly_candle": {
+			"textures": "textures/items/candles/candle"
+		},
+		"nexly_copper_lantern": {
+			"textures": "textures/items/copper_lantern"
+		},
+		"nexly_copper_torch": {
+			"textures": "textures/blocks/copper_torch"
+		},
+		"nexly_cyan_candle": {
+			"textures": "textures/items/candles/cyan_candle"
+		},
+		"nexly_exposed_copper_lantern": {
+			"textures": "textures/items/exposed_copper_lantern"
+		},
+		"nexly_gray_candle": {
+			"textures": "textures/items/candles/gray_candle"
+		},
+		"nexly_green_candle": {
+			"textures": "textures/items/candles/green_candle"
+		},
+		"nexly_lantern": {
+			"textures": "textures/items/lantern"
+		},
+		"nexly_light_blue_candle": {
+			"textures": "textures/items/candles/light_blue_candle"
+		},
+		"nexly_light_gray_candle": {
+			"textures": "textures/items/candles/light_gray_candle"
+		},
+		"nexly_lime_candle": {
+			"textures": "textures/items/candles/lime_candle"
+		},
+		"nexly_magenta_candle": {
+			"textures": "textures/items/candles/magenta_candle"
+		},
+		"nexly_orange_candle": {
+			"textures": "textures/items/candles/orange_candle"
+		},
+		"nexly_oxidized_copper_lantern": {
+			"textures": "textures/items/oxidized_copper_lantern"
+		},
+		"nexly_pink_candle": {
+			"textures": "textures/items/candles/pink_candle"
+		},
+		"nexly_purple_candle": {
+			"textures": "textures/items/candles/purple_candle"
+		},
+		"nexly_rail_activator": {
+			"textures": "textures/blocks/rail_activator"
+		},
+		"nexly_rail_detector": {
+			"textures": "textures/blocks/rail_detector"
+		},
+		"nexly_rail_golden": {
+			"textures": "textures/blocks/rail_golden"
+		},
+		"nexly_rail_normal": {
+			"textures": "textures/blocks/rail_normal"
+		},
+		"nexly_red_candle": {
+			"textures": "textures/items/candles/red_candle"
+		},
+		"nexly_redstone_torch_off": {
+			"textures": "textures/blocks/redstone_torch_off"
+		},
+		"nexly_redstone_torch_on": {
+			"textures": "textures/blocks/redstone_torch_on"
+		},
+		"nexly_soul_lantern": {
+			"textures": "textures/items/soul_lantern"
+		},
+		"nexly_soul_torch": {
+			"textures": "textures/blocks/soul_torch"
+		},
+		"nexly_torch_on": {
+			"textures": "textures/blocks/torch_on"
+		},
+		"nexly_weathered_copper_lantern": {
+			"textures": "textures/items/weathered_copper_lantern"
+		},
+		"nexly_white_candle": {
+			"textures": "textures/items/candles/white_candle"
+		},
+		"nexly_yellow_candle": {
+			"textures": "textures/items/candles/yellow_candle"
+		}
+	}
+}
