@@ -25,7 +25,7 @@ namespace Nexly\Blocks\Mappers;
 use Nexly\Blocks\BlockBuilder as Builder;
 use Nexly\Blocks\Permutations\Permutation;
 use pocketmine\block\Block;
-use function array_shift;
+use function array_key_first;
 
 abstract class BlockMapper
 {
@@ -33,6 +33,7 @@ abstract class BlockMapper
 	{
 	}
 
+	/** @param array<string, list<bool|int|string>> $properties */
 	public function apply(Builder $builder, Block $block, array $properties, array $currentStates = []) : void
 	{
 		if (empty($properties)) {
@@ -40,10 +41,11 @@ abstract class BlockMapper
 			return;
 		}
 
-		$property = array_shift($properties);
-		$propertyName = $property->getName();
+		$propertyName = array_key_first($properties);
+		$values = $properties[$propertyName];
+		unset($properties[$propertyName]);
 
-		foreach ($property->getValues() as $value) {
+		foreach ($values as $value) {
 			$newStates = $currentStates;
 			$newStates[$propertyName] = $value;
 

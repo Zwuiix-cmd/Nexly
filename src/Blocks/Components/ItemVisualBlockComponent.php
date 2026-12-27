@@ -23,6 +23,9 @@
 namespace Nexly\Blocks\Components;
 
 use Attribute;
+use Nexly\Blocks\Components\Types\Material;
+use Nexly\Blocks\Components\Types\NexlyGeometry;
+use Nexly\Blocks\Components\Types\RenderMethod;
 use pocketmine\nbt\tag\CompoundTag;
 
 /**
@@ -37,9 +40,17 @@ class ItemVisualBlockComponent extends BlockComponent
 	) {
 	}
 
-	/**
-	 * Determines whether the block is breathable by defining if the block is treated as a `solid` or as `air`. The default is `solid` if this component is omitted
-	 */
+	/** A flat carried form uses the block atlas without replacing the item type. */
+	public static function sprite(string $texture) : self
+	{
+		return new self(
+			new GeometryBlockComponent(NexlyGeometry::CARRIED_SPRITE),
+			new MaterialInstancesBlockComponent([
+				new Material($texture, renderMethod: RenderMethod::ALPHA_TEST, ambientOcclusion: 0.0, faceDimming: false)
+			])
+		);
+	}
+
 	public function getName() : string
 	{
 		return BlockComponentIds::ITEM_VISUAL;

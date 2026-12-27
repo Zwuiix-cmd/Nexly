@@ -274,7 +274,13 @@
 							}
 						}
 					]
-				}
+				},
+				{"name":"ns_tall","parent":"bone","pivot":[0,0,0],"cubes":[{"origin":[-3,0,-4],"size":[6,16,8],"uv":{"north":{"uv":[0,0],"uv_size":[6,16]},"east":{"uv":[0,0],"uv_size":[8,16]},"south":{"uv":[0,0],"uv_size":[6,16]},"west":{"uv":[0,0],"uv_size":[8,16]},"up":{"uv":[6,8],"uv_size":[-6,-8]},"down":{"uv":[6,8],"uv_size":[-6,-8]}}}]},
+				{"name":"we_tall","parent":"bone","pivot":[0,0,0],"cubes":[{"origin":[-3,0,-4],"size":[6,16,8],"pivot":[0,0,0],"rotation":[0,90,0],"uv":{"north":{"uv":[0,0],"uv_size":[6,16]},"east":{"uv":[0,0],"uv_size":[8,16]},"south":{"uv":[0,0],"uv_size":[6,16]},"west":{"uv":[0,0],"uv_size":[8,16]},"up":{"uv":[6,8],"uv_size":[-6,-8]},"down":{"uv":[6,8],"uv_size":[-6,-8]}}}]},
+				{"name":"n_tall","parent":"bone","pivot":[0,0,0],"cubes":[{"origin":[-3,0,-8],"size":[6,16,4],"uv":{"north":{"uv":[0,0],"uv_size":[6,16]},"east":{"uv":[0,0],"uv_size":[4,16]},"south":{"uv":[0,0],"uv_size":[6,16]},"west":{"uv":[0,0],"uv_size":[4,16]},"up":{"uv":[6,4],"uv_size":[-6,-4]},"down":{"uv":[6,4],"uv_size":[-6,-4]}}}]},
+				{"name":"s_tall","parent":"bone","pivot":[0,0,0],"cubes":[{"origin":[-3,0,4],"size":[6,16,4],"uv":{"north":{"uv":[0,0],"uv_size":[6,16]},"east":{"uv":[0,0],"uv_size":[4,16]},"south":{"uv":[0,0],"uv_size":[6,16]},"west":{"uv":[0,0],"uv_size":[4,16]},"up":{"uv":[6,4],"uv_size":[-6,-4]},"down":{"uv":[6,4],"uv_size":[-6,-4]}}}]},
+				{"name":"w_tall","parent":"bone","pivot":[0,0,0],"rotation":[0,-90,0],"cubes":[{"origin":[-3,0,-8],"size":[6,16,4],"uv":{"north":{"uv":[0,0],"uv_size":[6,16]},"east":{"uv":[0,0],"uv_size":[4,16]},"south":{"uv":[0,0],"uv_size":[6,16]},"west":{"uv":[0,0],"uv_size":[4,16]},"up":{"uv":[6,4],"uv_size":[-6,-4]},"down":{"uv":[6,4],"uv_size":[-6,-4]}}}]},
+				{"name":"e_tall","parent":"bone","pivot":[12,0,0],"rotation":[0,-90,0],"cubes":[{"origin":[9,0,16],"size":[6,16,4],"uv":{"north":{"uv":[0,0],"uv_size":[6,16]},"east":{"uv":[0,0],"uv_size":[4,16]},"south":{"uv":[0,0],"uv_size":[6,16]},"west":{"uv":[0,0],"uv_size":[4,16]},"up":{"uv":[6,4],"uv_size":[-6,-4]},"down":{"uv":[6,4],"uv_size":[-6,-4]}}}]}
 			]
 		},
 		{

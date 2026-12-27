@@ -102,7 +102,7 @@ class GeometryBlockComponent extends BlockComponent
 			->setTag("culling_shape", new StringTag($this->cullingShape));
 
 		if ($this->nWayVisualRotation !== null) {
-			$nbt->setTag("n_way_visual_rotation", new StringTag($this->nWayVisualRotation));
+			$nbt->setTag("n_way_visual_rotation", $this->nWayVisualRotation->toNBT());
 		}
 
 		$nbt->setTag(

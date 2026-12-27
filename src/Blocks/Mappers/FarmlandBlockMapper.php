@@ -42,6 +42,7 @@ class FarmlandBlockMapper extends BlockMapper
 		$expr = MolangHelper::stateEquals(StateNames::MOISTURIZED_AMOUNT, $moisture);
 		return Permutation::create($expr)
 			->addComponent(new MaterialInstancesBlockComponent([
+				new Material($builder->getName() . "_side", renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED),
 				new Material(
 					texture: $builder->getName() . ($isWet ? "_wet" : "_dry"),
 					target: Target::UP,

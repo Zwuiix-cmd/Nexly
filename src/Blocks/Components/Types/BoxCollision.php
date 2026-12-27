@@ -55,7 +55,7 @@ class BoxCollision
 		self::_registryRegister("mobhead", new BoxCollision(new Vector3(-4, 0, -4), new Vector3(8, 8, 8)));
 		self::_registryRegister("ladder", new BoxCollision(new Vector3(-8, 0, 5), new Vector3(16, 16, 3)));
 		self::_registryRegister("farmland", new BoxCollision(new Vector3(-8, 0, -8), new Vector3(16, 15, 16)));
-		self::_registryRegister("flower", new BoxCollision(new Vector3(-2, 0, -5), new Vector3(8, 10, 8)));
+		self::_registryRegister("flower", new BoxCollision(new Vector3(-5.6, 0, -5.6), new Vector3(8.8, 9.6, 8.8)));
 	}
 
 	public static function checkInit() : void

@@ -49,6 +49,11 @@
                 }
             ],
             "item_display_transforms": {
+                "gui": {
+                    "rotation": [30, 45, 0],
+                    "scale": [0.625, 0.625, 0.625],
+                    "fit_to_frame": false
+                },
                 "thirdperson_righthand": {
                     "rotation": [75, 135, 0]
                 },

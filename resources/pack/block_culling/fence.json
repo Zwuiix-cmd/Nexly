@@ -5,7 +5,6 @@
             "identifier": "nexly:culling.fence"
         },
         "rules": [
-            // Post
             {
                 "direction": "down",
                 "geometry_part": {
@@ -22,7 +21,6 @@
                     "face": "up"
                 }
             },
-            // North rails
             {
                 "direction": "north",
                 "geometry_part": {
@@ -39,7 +37,6 @@
                     "face": "north"
                 }
             },
-            // South rails
             {
                 "direction": "south",
                 "geometry_part": {
@@ -56,7 +53,6 @@
                     "face": "south"
                 }
             },
-            // West rails
             {
                 "direction": "west",
                 "geometry_part": {
@@ -73,7 +69,6 @@
                     "face": "west"
                 }
             },
-            // East rails
             {
                 "direction": "east",
                 "geometry_part": {

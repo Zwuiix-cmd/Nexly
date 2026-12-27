@@ -35,36 +35,36 @@ class TrapdoorBlockMapper extends BlockMapper
 {
 	public function map(Builder $builder, Block $block, array $states) : Permutation
 	{
-		$dir = $states[StateNames::DIRECTION];
-		$top = $states[StateNames::UPSIDE_DOWN_BIT];
+		$dir = $states[StateNames::MC_CARDINAL_DIRECTION];
+		$top = $states[StateNames::MC_VERTICAL_HALF] === "top";
 		$open = $states[StateNames::OPEN_BIT];
 
 		$expr = MolangHelper::and(
-			MolangHelper::stateEquals(StateNames::DIRECTION, $dir),
+			MolangHelper::stateEquals(StateNames::MC_CARDINAL_DIRECTION, $dir),
 			MolangHelper::stateEquals(StateNames::OPEN_BIT, $open),
-			MolangHelper::stateEquals(StateNames::UPSIDE_DOWN_BIT, $top)
+			MolangHelper::stateEquals(StateNames::MC_VERTICAL_HALF, $states[StateNames::MC_VERTICAL_HALF])
 		);
 		return Permutation::create($expr)
 			->addComponent(new TransformationBlockComponent(rotation: match (true) {
-				!$top && !$open && $dir == 3 => new Vector3(0, 0, 0),      // North
-				!$top && !$open && $dir == 2 => new Vector3(0, 180, 0),    // South
-				!$top && !$open && $dir == 1 => new Vector3(0, 90, 0),     // West
-				!$top && !$open && $dir == 0 => new Vector3(0, -90, 0),    // East
+				!$top && !$open && $dir === "north" => new Vector3(0, 0, 0),      // North
+				!$top && !$open && $dir === "south" => new Vector3(0, 180, 0),    // South
+				!$top && !$open && $dir === "west" => new Vector3(0, 90, 0),     // West
+				!$top && !$open && $dir === "east" => new Vector3(0, -90, 0),    // East
 
-				!$top && $open && $dir == 3 => new Vector3(90, 180, 0),    // North
-				!$top && $open && $dir == 2 => new Vector3(90, 0, 0),      // South
-				!$top && $open && $dir == 1 => new Vector3(0, -90, 90),    // West
-				!$top && $open && $dir == 0 => new Vector3(180, 90, 90),   // East
+				!$top && $open && $dir === "north" => new Vector3(90, 180, 0),    // North
+				!$top && $open && $dir === "south" => new Vector3(90, 0, 0),      // South
+				!$top && $open && $dir === "west" => new Vector3(0, -90, 90),    // West
+				!$top && $open && $dir === "east" => new Vector3(180, 90, 90),   // East
 
-				$top && !$open && $dir == 3 => new Vector3(0, 0, 180),     // North
-				$top && !$open && $dir == 2 => new Vector3(180, 0, 0),     // South
-				$top && !$open && $dir == 1 => new Vector3(180, -90, 0),   // West
-				$top && !$open && $dir == 0 => new Vector3(180, 90, 0),    // East
+				$top && !$open && $dir === "north" => new Vector3(0, 0, 180),     // North
+				$top && !$open && $dir === "south" => new Vector3(180, 0, 0),     // South
+				$top && !$open && $dir === "west" => new Vector3(180, -90, 0),   // West
+				$top && !$open && $dir === "east" => new Vector3(180, 90, 0),    // East
 
-				$top && $open && $dir == 3 => new Vector3(90, 180, 0),     // North
-				$top && $open && $dir == 2 => new Vector3(90, 0, 180),     // South
-				$top && $open && $dir == 1 => new Vector3(0, 90, 90),      // West
-				$top && $open && $dir == 0 => new Vector3(180, -90, 90),   // East
+				$top && $open && $dir === "north" => new Vector3(90, 180, 0),     // North
+				$top && $open && $dir === "south" => new Vector3(90, 0, 180),     // South
+				$top && $open && $dir === "west" => new Vector3(0, 90, 90),      // West
+				$top && $open && $dir === "east" => new Vector3(180, -90, 90),   // East
 
 				default => throw new RuntimeException("Invalid direction state")
 			}));

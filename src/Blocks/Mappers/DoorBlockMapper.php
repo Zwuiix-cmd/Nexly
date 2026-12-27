@@ -24,60 +24,88 @@ namespace Nexly\Blocks\Mappers;
 
 use Nexly\Blocks\BlockBuilder as Builder;
 use Nexly\Blocks\Components\CollisionBoxBlockComponent;
+use Nexly\Blocks\Components\GeometryBlockComponent;
 use Nexly\Blocks\Components\MaterialInstancesBlockComponent;
 use Nexly\Blocks\Components\SelectionBoxBlockComponent;
 use Nexly\Blocks\Components\TransformationBlockComponent;
 use Nexly\Blocks\Components\Types\BoxCollision;
 use Nexly\Blocks\Components\Types\Material;
+use Nexly\Blocks\Components\Types\NexlyGeometry;
 use Nexly\Blocks\Components\Types\RenderMethod;
 use Nexly\Blocks\Permutations\Permutation;
 use Nexly\Helpers\MolangHelper;
 use pocketmine\block\Block;
+use pocketmine\block\CopperDoor;
+use pocketmine\block\Door;
+use pocketmine\block\utils\WoodMaterial;
+use pocketmine\block\utils\WoodType;
 use pocketmine\data\bedrock\block\BlockStateNames as StateNames;
 use pocketmine\data\bedrock\block\BlockStateStringValues as StateValues;
 use pocketmine\math\Vector3;
 use RuntimeException;
+use function strtolower;
 
 class DoorBlockMapper extends BlockMapper
 {
+	public static function icon(Door $block) : string
+	{
+		if ($block instanceof WoodMaterial) {
+			return $block->getWoodType() === WoodType::OAK ? "wooden_door" : strtolower($block->getWoodType()->name) . "_door";
+		}
+		return $block instanceof CopperDoor ? "copper_door" : "iron_door";
+	}
+
+	public static function materials(string $icon) : MaterialInstancesBlockComponent
+	{
+		$key = "nexly_" . $icon;
+		$render = RenderMethod::ALPHA_TEST_SINGLE_SIDED;
+		return new MaterialInstancesBlockComponent([
+			new Material($key . "_lower", target: "lower", renderMethod: $render),
+			new Material($key . "_upper", target: "upper", renderMethod: $render)
+		]);
+	}
+
+	public static function geometry(bool $mirror, bool $top = false) : GeometryBlockComponent
+	{
+		return (new GeometryBlockComponent(NexlyGeometry::DOOR))
+			->add("left", !$top && !$mirror)
+			->add("right", !$top && $mirror)
+			->add("left_upper", $top && !$mirror)
+			->add("right_upper", $top && $mirror);
+	}
+
 	public function map(Builder $builder, Block $block, array $states) : Permutation
 	{
 		$dir = $states[StateNames::MC_CARDINAL_DIRECTION];
-		$top = $states[StateNames::UPPER_BLOCK_BIT];
+		$part = $states["minecraft:multi_block_part"];
+		$top = $part === 1;
 		$hinge = $states[StateNames::DOOR_HINGE_BIT];
 		$open = $states[StateNames::OPEN_BIT];
 
 		$expr = MolangHelper::and(
 			MolangHelper::stateEquals(StateNames::MC_CARDINAL_DIRECTION, $dir),
-			MolangHelper::stateEquals(StateNames::UPPER_BLOCK_BIT, $top),
+			MolangHelper::stateEquals("minecraft:multi_block_part", $part),
 			MolangHelper::stateEquals(StateNames::DOOR_HINGE_BIT, $hinge),
 			MolangHelper::stateEquals(StateNames::OPEN_BIT, $open)
 		);
 
-		$permutation = Permutation::create($expr);
-
-		$permutation->addComponent(new MaterialInstancesBlockComponent([
-			new Material(
-				texture: $builder->getName() . ($top ? "_upper" : "_lower"),
-				renderMethod: RenderMethod::ALPHA_TEST_SINGLE_SIDED
-			)
-		]));
-
-		$box = $open
-			? new BoxCollision(new Vector3(-8, 0, 5), new Vector3(16, 16, 3))
-			: new BoxCollision(new Vector3(-8, 0, -8), new Vector3(3, 16, 16));
-
-		$permutation->addComponent(new CollisionBoxBlockComponent(true, [$box]));
-		$permutation->addComponent(new SelectionBoxBlockComponent(true, [$box]));
-
-		$permutation->addComponent(new TransformationBlockComponent(rotation: match ($dir) {
-			StateValues::MC_CARDINAL_DIRECTION_NORTH => new Vector3(0, 0, 0),
-			StateValues::MC_CARDINAL_DIRECTION_SOUTH => new Vector3(0, 180, 0),
-			StateValues::MC_CARDINAL_DIRECTION_WEST => new Vector3(0, 90, 0),
-			StateValues::MC_CARDINAL_DIRECTION_EAST => new Vector3(0, 270, 0),
-			default => throw new RuntimeException("Invalid direction")
-		}));
-
-		return $permutation;
+		// The east state is PocketMine north. Its closed leaf occupies the south edge.
+		$rotation = match ($dir) {
+			StateValues::MC_CARDINAL_DIRECTION_EAST => 0,
+			StateValues::MC_CARDINAL_DIRECTION_NORTH => 90,
+			StateValues::MC_CARDINAL_DIRECTION_WEST => 180,
+			StateValues::MC_CARDINAL_DIRECTION_SOUTH => 270,
+			default => throw new RuntimeException("Invalid door direction")
+		};
+		if ($open) {
+			$rotation = ($rotation + ($hinge ? 90 : 270)) % 360;
+		}
+		// Bedrock leaves are 0.1825 blocks thick, including the interaction box.
+		$box = new BoxCollision(new Vector3(-8, 0, 5.08), new Vector3(16, 16, 2.92));
+		return Permutation::create($expr)
+			->addComponent(self::geometry($hinge !== $open, $top))
+			->addComponent(new CollisionBoxBlockComponent(true, [$box]))
+			->addComponent(new SelectionBoxBlockComponent(true, [$box]))
+			->addComponent(new TransformationBlockComponent(rotation: new Vector3(0, $rotation, 0)));
 	}
 }
