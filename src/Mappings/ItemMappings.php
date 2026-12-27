@@ -23,10 +23,13 @@
 namespace Nexly\Mappings;
 
 use Nexly\Items\ItemBuilder;
+use pocketmine\item\ItemTypeIds;
 use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\utils\SingletonTrait;
 use ReflectionException;
+use function array_fill_keys;
+use function array_values;
 
 class ItemMappings
 {
@@ -69,6 +72,47 @@ class ItemMappings
 	public function getMapping(string $stringId) : ?array
 	{
 		return $this->mappings[$stringId] ?? null;
+	}
+
+	/**
+	 * Returns a protocol item ID not currently used by PocketMine or Nexly.
+	 */
+	public function nextNumericId() : int
+	{
+		$dictionary = TypeConverter::getInstance()->getItemTypeDictionary();
+		$reflection = new \ReflectionClass($dictionary);
+		$stringToInt = $reflection->getProperty("stringToIntMap");
+		/** @var int[] $mapping */
+		$mapping = $stringToInt->getValue($dictionary);
+		$used = array_fill_keys(array_values($mapping), true);
+		do {
+			$numericId = ItemTypeIds::newId();
+		} while (isset($used[$numericId]));
+		return $numericId;
+	}
+
+	/**
+	 * Registers a new item type that must not replace an existing dictionary entry.
+	 */
+	public static function registerAdditionalEntry(ItemTypeEntry $entry) : void
+	{
+		$dictionary = TypeConverter::getInstance()->getItemTypeDictionary();
+		$reflection = new \ReflectionClass($dictionary);
+		$intToString = $reflection->getProperty("intToStringIdMap");
+		$stringToInt = $reflection->getProperty("stringToIntMap");
+		/** @var array<int, string> $intToStringMap */
+		$intToStringMap = $intToString->getValue($dictionary);
+		/** @var array<string, int> $stringToIntMap */
+		$stringToIntMap = $stringToInt->getValue($dictionary);
+
+		if (isset($stringToIntMap[$entry->getStringId()])) {
+			throw new \InvalidArgumentException("Item mapping for " . $entry->getStringId() . " is already registered");
+		}
+		if (isset($intToStringMap[$entry->getNumericId()])) {
+			throw new \InvalidArgumentException("Item numeric ID " . $entry->getNumericId() . " is already registered");
+		}
+
+		self::registerEntry($entry);
 	}
 
 	/**

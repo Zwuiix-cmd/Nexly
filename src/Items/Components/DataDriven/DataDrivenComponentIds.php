@@ -65,6 +65,12 @@ enum DataDrivenComponentIds : string
 	case PIERCING_WEAPON = "minecraft:piercing_weapon";
 	case KINETIC_WEAPON = "minecraft:kinetic_weapon";
 	case KINETIC_WEAPON_KINETIC_EFFECT_CONDITIONS = "minecraft:kinetic_weapon_kinetic_effect_conditions";
+	case USE_DURATION = "minecraft:use_duration";
+	case STACKED_BY_DATA = "minecraft:stacked_by_data";
+	case FOIL = "minecraft:foil";
+	case BLOCK = "minecraft:block";
+	case SEED = "minecraft:seed";
+	case CAMERA = "minecraft:camera";
 
 	/**
 	 * Returns the name of the component.

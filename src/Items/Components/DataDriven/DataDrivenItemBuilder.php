@@ -65,13 +65,14 @@ use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
 use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
-use function explode;
+use function array_map;
 use function array_merge;
+use function array_unique;
+use function array_values;
+use function explode;
 use function is_string;
 use function sprintf;
 use function str_contains;
-use function array_unique;
-use function array_values;
 
 class DataDrivenItemBuilder extends ItemBuilder
 {
@@ -79,6 +80,8 @@ class DataDrivenItemBuilder extends ItemBuilder
 	protected array $properties = [];
 	/** @var DataDrivenItemComponent[] */
 	protected array $components = [];
+	/** Icon guessed from the identifier, as opposed to one chosen by the caller. */
+	private ?IconProperty $defaultIcon = null;
 
 	public static function create() : DataDrivenItemBuilder
 	{
@@ -188,7 +191,11 @@ class DataDrivenItemBuilder extends ItemBuilder
 			$properties->setTag($property::getName(), $property->toNBT());
 		}
 		foreach ($this->getComponents() as $k => $component) {
-			$nbt->setTag($component::getName(), $component->toNBT());
+			$tag = $component->toNBT();
+			if ($component instanceof BlockPlacerItemComponent && $this->hasProperty(IconProperty::getName())) {
+				$tag->setByte("canUseBlockAsIcon", 0);
+			}
+			$nbt->setTag($component::getName(), $tag);
 		}
 		$tags = $this->getTags();
 		$tagsComponent = $this->components[DataDrivenComponentIds::TAGS->getValue()] ?? null;
@@ -225,7 +232,7 @@ class DataDrivenItemBuilder extends ItemBuilder
 
 		$reflection = new \ReflectionClass($item);
 
-		$this->addProperty(new IconProperty($icon));
+		$this->addProperty($this->defaultIcon = new IconProperty($icon));
 		$this->addProperty(new StackedByDataProperty(false));
 		$this->addProperty(new ShouldDespawnProperty(false));
 		$this->addProperty(new MaxStackSizeProperty($item->getMaxStackSize()));
@@ -309,8 +316,16 @@ class DataDrivenItemBuilder extends ItemBuilder
 
 		$block = $item->getBlock();
 		if (!($block instanceof Air)) {
+			// The placed block is the icon of an ItemBlockVisual item, unless an icon was chosen explicitly.
+			$reflection = new \ReflectionClass($item);
+			$blockAsIcon = $reflection->getAttributes(ItemBlockVisual::class) !== [] && $reflection->getAttributes(IconProperty::class) === [];
+			if ($blockAsIcon && ($this->properties[IconProperty::getName()] ?? null) === $this->defaultIcon) {
+				$this->removeProperty(IconProperty::getName());
+			}
+
 			$this->addComponent(BlockPlacerItemComponent::make(
 				block: $block,
+				canUseBlockAsIcon: $blockAsIcon && !$this->hasProperty(IconProperty::getName()),
 				alignedPlacement: true,
 			));
 		}
