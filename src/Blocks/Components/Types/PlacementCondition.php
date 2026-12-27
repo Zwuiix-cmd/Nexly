@@ -27,17 +27,21 @@ use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
 use function array_map;
+use function count;
 
 class PlacementCondition
 {
 	/**
-	 * @param list<PlacementFace> $allowedFaces
-	 * @param list<string>        $blockFilter
+	 * @param list<string>               $allowedFaces
+	 * @param list<string|NbtDescriptor> $blockFilter
 	 */
 	public function __construct(
 		protected array $allowedFaces = [],
 		protected array $blockFilter = []
 	) {
+		if (count($blockFilter) > 64) {
+			throw new \InvalidArgumentException("A placement condition can have up to 64 block filters.");
+		}
 		$filters = [];
 		foreach ($blockFilter as $filter) {
 			$filters[] = $filter instanceof NbtDescriptor ? $filter : new NbtDescriptor($filter);

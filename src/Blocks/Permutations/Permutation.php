@@ -23,6 +23,7 @@
 namespace Nexly\Blocks\Permutations;
 
 use Nexly\Blocks\Components\BlockComponent;
+use Nexly\Blocks\Components\BlockComponentIds;
 use pocketmine\nbt\tag\CompoundTag;
 
 class Permutation
@@ -61,8 +62,17 @@ class Permutation
 	 */
 	public function addComponent(BlockComponent $component) : self
 	{
+		self::validateComponent($component);
 		$this->components[$component->getName()] = $component;
 		return $this;
+	}
+
+	/** @internal Includes pending overrides on flattened palette entries. */
+	public static function validateComponent(BlockComponent $component) : void
+	{
+		if ($component->getName() === BlockComponentIds::REDSTONE_CONSUMER) {
+			throw new \InvalidArgumentException("minecraft:redstone_consumer must be defined at the root of a block.");
+		}
 	}
 
 	/**

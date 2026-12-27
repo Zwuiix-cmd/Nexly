@@ -23,8 +23,10 @@
 namespace Nexly\Blocks\Components;
 
 use Attribute;
+use Nexly\Blocks\Components\Types\SupportShape;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\StringTag;
+use function in_array;
 
 /**
  * @see https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_support?view=minecraft-bedrock-stable
@@ -36,6 +38,9 @@ class SupportBlockComponent extends BlockComponent
 	public function __construct(
 		protected string $shape,
 	) {
+		if (!in_array($shape, [SupportShape::FENCE, SupportShape::STAIR], true)) {
+			throw new \InvalidArgumentException("Support shape must be fence or stair.");
+		}
 	}
 
 	public function getName() : string

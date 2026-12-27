@@ -26,6 +26,7 @@ use function array_map;
 use function array_product;
 use function count;
 use function current;
+use function key;
 use function next;
 use function reset;
 
@@ -43,7 +44,8 @@ class CartesianProduct
 		for ($i = 0; $i < $combinations; $i++) {
 			$result[] = array_map(static fn (array $array) => current($array), $arrays);
 			for ($j = $count; $j >= 0; $j--) {
-				if (next($arrays[$j])) {
+				next($arrays[$j]);
+				if (key($arrays[$j]) !== null) {
 					break;
 				}
 				reset($arrays[$j]);
