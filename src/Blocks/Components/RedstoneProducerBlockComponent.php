@@ -33,7 +33,9 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use function array_map;
 use function array_unique;
+use function array_values;
 use function count;
+use function in_array;
 
 /**
  * @since 1.21.120
@@ -52,6 +54,14 @@ class RedstoneProducerBlockComponent extends BlockComponent
 		}
 
 		$this->connectedFaces ??= Face::ALL;
+		foreach ($this->connectedFaces as $face) {
+			if (!in_array($face, Face::ALL, true)) {
+				throw new InvalidArgumentException('Invalid connected redstone face.');
+			}
+		}
+		if ($stronglyPoweredFace !== null && !in_array($stronglyPoweredFace, Face::ALL, true)) {
+			throw new InvalidArgumentException('Invalid strongly powered redstone face.');
+		}
 		if (count(array_unique($this->connectedFaces)) !== count($this->connectedFaces)) {
 			throw new InvalidArgumentException('Connected redstone faces must be unique.');
 		}
@@ -66,7 +76,7 @@ class RedstoneProducerBlockComponent extends BlockComponent
 	{
 		$nbt = CompoundTag::create()
 			->setTag('power', new IntTag($this->power))
-			->setTag('connected_faces', new ListTag(array_map(static fn (string $face) => new StringTag($face), $this->connectedFaces), NBT::TAG_String))
+			->setTag('connected_faces', new ListTag(array_map(static fn (string $face) => new StringTag($face), array_values($this->connectedFaces)), NBT::TAG_String))
 			->setTag('transform_relative', new ByteTag($this->transformRelative));
 
 		if ($this->stronglyPoweredFace !== null) {
