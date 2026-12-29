@@ -1,4 +1,4 @@
-﻿{
+{
   "format_version": 2,
   "header": {
     "description": "Texture pack for Nexly Plugin",
@@ -9,14 +9,14 @@
     ],
     "name": "Nexly",
     "uuid": "e2e35355-5754-4bc4-b36e-d08865a00a41",
-    "version": [2, 0, 0]
+    "version": [2, 1, 0]
   },
   "modules": [
     {
       "description": "",
       "type": "resources",
       "uuid": "d3a6e2d3-9c24-42f2-932e-a1800f937985",
-      "version": [2, 0, 0]
+      "version": [2, 1, 0]
     }
   ]
 }

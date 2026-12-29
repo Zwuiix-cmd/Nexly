@@ -22,13 +22,14 @@
 
 namespace Nexly\Blocks\Components\Types;
 
+use InvalidArgumentException;
 use pocketmine\nbt\tag\ByteTag;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\IntTag;
-use InvalidArgumentException;
 use pocketmine\nbt\tag\StringTag;
 use function is_bool;
 use function is_int;
+use function is_string;
 
 class NbtDescriptor
 {

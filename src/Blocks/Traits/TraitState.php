@@ -28,8 +28,8 @@ use pocketmine\nbt\tag\Tag;
 use function array_unique;
 use function array_values;
 use function in_array;
-use function str_starts_with;
 use function str_contains;
+use function str_starts_with;
 use function substr;
 
 class TraitState

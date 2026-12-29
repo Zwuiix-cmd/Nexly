@@ -36,6 +36,7 @@ use pocketmine\nbt\tag\ListTag;
 use pocketmine\nbt\tag\StringTag;
 use pocketmine\network\mcpe\convert\TypeConverter;
 use function array_map;
+use function is_string;
 
 /**
  * @since 1.10.0

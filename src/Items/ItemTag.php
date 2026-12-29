@@ -5,7 +5,7 @@
  * | \ | | _____  _| |_   _
  * |  \| |/ _ \ \/ / | | | |
  * | |\  |  __/>  <| | |_| |
- * |_| \_\___/_/\_\_|\__, |
+ * |_| \_|\___/_/\_\_|\__, |
  *                    |___/
  *
  * Nexly - A modern PocketMine-MP framework for custom blocks and items.
@@ -16,11 +16,15 @@
  *
  * @author Zwuiix-cmd
  * @link   https://github.com/Zwuiix-cmd/Nexly
+ *
+ *
  */
 
 namespace Nexly\Items;
 
-/** Vanilla Bedrock item tags, based on Axolotl BedrockData item_tags.json. */
+/**
+ * Vanilla Bedrock item tags, based on Axolotl BedrockData item_tags.json.
+ */
 enum ItemTag : string
 {
 	case ARROW = "minecraft:arrow";

@@ -5,7 +5,7 @@
  * | \ | | _____  _| |_   _
  * |  \| |/ _ \ \/ / | | | |
  * | |\  |  __/>  <| | |_| |
- * |_| \_\___/_/\_\_|\__, |
+ * |_| \_|\___/_/\_\_|\__, |
  *                    |___/
  *
  * Nexly - A modern PocketMine-MP framework for custom blocks and items.
@@ -16,6 +16,8 @@
  *
  * @author Zwuiix-cmd
  * @link   https://github.com/Zwuiix-cmd/Nexly
+ *
+ *
  */
 
 namespace Nexly\Items;
@@ -51,7 +53,9 @@ use function strpos;
 use function substr;
 use const JSON_THROW_ON_ERROR;
 
-/** Infers tags from supported PocketMine item/block types and identifiers. */
+/**
+ * Infers tags from supported PocketMine item/block types and identifiers.
+ */
 final class ItemTagResolver
 {
 	/** @var array<string, string[]>|null */

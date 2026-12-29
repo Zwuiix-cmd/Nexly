@@ -64,6 +64,7 @@
             "@composer install --classmap-authoritative --ignore-platform-reqs",
             "@php -dphar.readonly=0 build/compiler.php"
         ],
+        "cs-check": "@php vendor/bin/php-cs-fixer fix --dry-run --diff",
         "cs-fixer": [
             "@composer install --classmap-authoritative --ignore-platform-reqs",
             "./vendor/bin/php-cs-fixer fix -v"

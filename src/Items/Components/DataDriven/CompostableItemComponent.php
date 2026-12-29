@@ -23,8 +23,10 @@
 namespace Nexly\Items\Components\DataDriven;
 
 use Attribute;
-use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ByteTag;
+use pocketmine\nbt\tag\CompoundTag;
+use function is_finite;
+use function round;
 
 /**
  * @since 1.21.60

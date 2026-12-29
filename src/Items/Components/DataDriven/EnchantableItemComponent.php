@@ -24,8 +24,8 @@ namespace Nexly\Items\Components\DataDriven;
 
 use Attribute;
 use Nexly\Items\Components\DataDriven\Types\ItemEnchantSlot;
-use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ByteTag;
+use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\StringTag;
 
 /**

@@ -105,8 +105,7 @@ function process_libraries(string $basePath, string $targetNamespace) : array
 
 	$libraries = json_decode(file_get_contents($jsonPath), true);
 	if (!is_array($libraries)) {
-		echo format_text("    [!] Invalid libraries.json format.\n", Style::Yellow);
-		return ['files' => $libFiles, 'map' => $antigenMap];
+		throw new RuntimeException('Invalid libraries.json format.');
 	}
 
 	$context = stream_context_create([
@@ -116,6 +115,7 @@ function process_libraries(string $basePath, string $targetNamespace) : array
 	]);
 
 	foreach ($libraries as $repo => $version) {
+		$before = count($libFiles);
 		if (str_starts_with($version, 'http')) {
 			$url = $version;
 			$displayName = basename($url);
@@ -133,8 +133,7 @@ function process_libraries(string $basePath, string $targetNamespace) : array
 		$zipData = @file_get_contents($url, false, $context);
 
 		if ($zipData === false) {
-			echo format_text("       [!] Failed to download from $url\n", Style::Red);
-			continue;
+			throw new RuntimeException("Failed to download $url");
 		}
 
 		file_put_contents($tmpZip, $zipData);
@@ -194,6 +193,9 @@ function process_libraries(string $basePath, string $targetNamespace) : array
 		}
 
 		@unlink($tmpZip);
+		if (count($libFiles) === $before) {
+			throw new RuntimeException("Missing virion sources in $displayName");
+		}
 	}
 
 	uksort($antigenMap, fn($a, $b) => strlen($b) <=> strlen($a));

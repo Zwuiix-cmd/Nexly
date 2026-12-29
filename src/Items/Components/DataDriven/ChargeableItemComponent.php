@@ -26,6 +26,7 @@ use Attribute;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\StringTag;
+use function is_finite;
 
 /**
  * @deprecated
