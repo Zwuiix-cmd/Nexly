@@ -6,7 +6,7 @@
 
 <p align="center">
     <a><img src="https://img.shields.io/badge/php-^8.4.0-informational" alt="Version"></a>
-    <a href="https://github.com/Zwuiix-cmd/Nexly/latest"><img alt="GitHub release (latest SemVer)" src="https://img.shields.io/github/v/release/Zwuiix-cmd/Nexly?label=release&sort=semver"></a>
+    <a href="https://github.com/Zwuiix-cmd/Nexly/releases/latest"><img alt="GitHub release (latest SemVer)" src="https://img.shields.io/github/v/release/Zwuiix-cmd/Nexly?label=release&sort=semver"></a>
     <a href="https://discord.gg/KCm6rUFXbJ"><img src="https://img.shields.io/badge/Discord-Join-7289da?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
@@ -21,6 +21,18 @@
 **Nexly** is a framework designed to make creating custom blocks and items on [PocketMine-MP](https://github.com/pmmp/pocketmine-mp) as simple as possible.
 
 The classic approach forces you to manually build NBT trees and assemble Bedrock client `components` yourself. Nexly completely automates this process to provide you with a clean, object-oriented PHP API.
+
+Inside a `BlockRegistryEvent` listener, a custom stair takes one call:
+
+```php
+$ev->register("nexly:ruby_stair", static fn(int $id) => new Stair(
+    new BlockIdentifier($id),
+    "Ruby Stair",
+    new BlockTypeInfo(BlockBreakInfo::pickaxe(5.0, ToolTier::IRON, 30.0))
+));
+```
+
+Nexly handles its directions, corners and client components. See the [Quick Start](#quick-start) for a complete plugin, or ask in [Discussions](https://github.com/Zwuiix-cmd/Nexly/discussions).
 
 **How does it work?**
 The process boils down to a simple declaration. You register the type of item or block you want to create via a PHP class. The framework then takes care of generating, formatting, and automatically assigning all the necessary `components` in the background.
